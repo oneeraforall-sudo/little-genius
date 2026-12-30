@@ -11,4 +11,5 @@ coverage/
 *.iml
 *.class
 *.log
+/android/local.properties
 /flutter/
