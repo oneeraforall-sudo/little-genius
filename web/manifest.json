@@ -1,0 +1,11 @@
+{
+  "name": "Little Genius",
+  "short_name": "Little Genius",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFF8E8",
+  "theme_color": "#3E6B57",
+  "description": "A magical forest learning companion",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
