@@ -38,8 +38,8 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      # This project has no Gradle wrapper checked in yet. Generate it in the
-      # runner so Flutter can invoke the Android build without committing SDK files.
+      # Generate the Gradle wrapper in the runner; keep build tooling out of the
+      # repository and invoke Flutter without any interactive setup.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
