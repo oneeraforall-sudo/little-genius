@@ -38,6 +38,9 @@ jobs:
       - name: Install Flutter dependencies
         run: flutter pub get
 
+      - name: Run Flutter tests
+        run: flutter test
+
       # Flutter 3.38.5 and Android Gradle Plugin 8.7.3 support Gradle 8.9.
       # Generate the missing wrapper in CI without interactive setup.
       - name: Set up Gradle

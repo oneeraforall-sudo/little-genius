@@ -1,24 +1,31 @@
 # little-genius
 # Little Genius
 
-Little Genius is a cross-platform forest-themed learning app for children. The
-current MVP includes child, parent, and administrator experiences in one
-Flutter codebase.
+Little Genius is a lightweight, forest-themed learning app for children ages
+2–6, built with Flutter for mobile, web, and desktop.
 
-## Included MVP experiences
+## Play experiences
 
-- Role-based entry for children, parents, and administrators
-- Child forest map with daily trail, learning, and rewards
-- Interactive counting activity with positive feedback
-- Parent overview for learning time, completed activities, points, and skills
-- Child profile management and family settings
-- Admin dashboard for family and activity totals
-- Admin controls to publish, pause, or create learning activities
-- Responsive layouts for mobile, tablet, desktop, and web
+- Colorful forest home with animated tactile buttons, tiny sound effects, and
+  original cartoon-style emoji/vector illustrations
+- Four age bands (2–3, 3–4, 4–5, and 5–6) with 10 safe home scavenger missions
+  in each band, plus unlockable bonus packs
+- Full-screen vertical Kids Shorts feed with original rhymes, phonics, and
+  mini-stories narrated with text-to-speech; captions can be tapped to speak
+- Daily age-tailored discovery card and weekly check-in challenge
+- Cartoon avatar picker, family-only storybook score board, coin rewards,
+  medals, themes, and mission packs
+- Parent-gated profile controls and local progress persistence using
+  `shared_preferences`
+- No user photos, public child leaderboard, external video embeds, or 3D engine
+
+Voice narration uses the device/browser text-to-speech service, so no recorded
+media needs to be downloaded. DIY activities ask children to stay with a
+grown-up and avoid hazards.
 
 ## Run locally
 
-Install Flutter 3.24 or newer, then run:
+Install Flutter 3.38.5 to match the Android toolchain used by CI, then run:
 
 ```bash
 flutter pub get
@@ -34,20 +41,12 @@ flutter run -d ios
 flutter test
 ```
 
-## Production backend
+## Storage and production notes
 
-The repository MVP currently uses an in-memory demonstration state, so it is
-ready for UI review but is not yet persistent or multi-device secure.
+Child nickname, age band, coins, check-ins, mission claims, avatar, and theme
+are saved locally on the current device. This is not a multi-device account or
+cloud backup.
 
-Before a production launch, connect the role and data models to:
-
-- Firebase Authentication or another identity provider
-- Firestore or PostgreSQL for profiles and progress
-- Firebase Storage or object storage for family artwork
-- Role-based authorization enforced in the backend
-- Audit logs for administrative access and content changes
-- A child-safe consent and deletion workflow
-
-Production rules should keep child accounts behind parent/guardian access,
-prevent public rankings, and restrict individual-child records to authorized
-staff and support needs.
+Before a production launch, any optional cloud service must be parent-managed
+and apply role-based authorization. Never use children's data for advertising
+or expose child profiles on a public leaderboard.
