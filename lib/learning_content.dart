@@ -352,6 +352,12 @@ const moralStories = [
     MoralStoryPage('☔', 'Everyone waited together until the rain slowed.', 'सबने साथ बैठकर बारिश रुकने का इंतज़ार किया।', 'Sabne saath baithkar baarish rukne ka intezar kiya.'),
     MoralStoryPage('🏡', 'When you feel unsure, find a trusted grown-up.', 'घबराहट हो तो भरोसेमंद बड़े के पास जाओ।', 'Ghabrahat ho to bharosemand bade ke paas jao.'),
   ], 'Trusted grown-ups help us feel safe.', 'भरोसेमंद बड़े हमें सुरक्षित रखते हैं।', 'Bharosemand bade hamen surakshit rakhte hain.'),
+  MoralStory('The Turtle and the Geese', '🐢', [
+    MoralStoryPage('🪷', 'A turtle wanted to visit a lovely lake.', 'कछुआ सुंदर झील देखना चाहता था।', 'Kachhua sundar jheel dekhna chahta tha.'),
+    MoralStoryPage('🪿', 'Two geese offered to help him travel safely.', 'दो हंसों ने उसे सुरक्षित जाने में मदद की।', 'Do hanson ne use surakshit jaane mein madad ki.'),
+    MoralStoryPage('🤫', 'They asked the turtle to listen carefully and stay quiet.', 'उन्होंने कछुए से ध्यान से सुनने और चुप रहने को कहा।', 'Unhone kachhue se dhyan se sunne aur chup rehne ko kaha.'),
+    MoralStoryPage('🌟', 'The turtle listened and reached the lake with his friends.', 'कछुए ने बात मानी और दोस्तों के साथ झील पहुँचा।', 'Kachhue ne baat maani aur doston ke saath jheel pahuncha.'),
+  ], 'Listen carefully to safe, helpful advice.', 'सुरक्षित और अच्छी सलाह ध्यान से सुनो।', 'Surakshit aur achhi salah dhyan se suno.'),
 ];
 
 final moralStoriesByAge = <String, List<MoralStory>>{
