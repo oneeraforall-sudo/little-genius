@@ -162,11 +162,33 @@ class KidCard extends StatelessWidget {
 
 class ParentGate {
   static Future<bool> show(BuildContext context) async {
-    final answerController = TextEditingController();
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
+      builder: (_) => const _ParentGateDialog(),
+    );
+    return result ?? false;
+  }
+}
+
+class _ParentGateDialog extends StatefulWidget {
+  const _ParentGateDialog();
+
+  @override
+  State<_ParentGateDialog> createState() => _ParentGateDialogState();
+}
+
+class _ParentGateDialogState extends State<_ParentGateDialog> {
+  final answerController = TextEditingController();
+
+  @override
+  void dispose() {
+    answerController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
         backgroundColor: ForestColors.cream,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         title: const Text('Grown-up check 🔐'),
@@ -176,7 +198,8 @@ class ParentGate {
           children: [
             const Text('Please ask a grown-up to solve this before leaving play.'),
             const SizedBox(height: 12),
-            const Text('18 + 24 = ?', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            const Text('18 + 24 = ?',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
             TextField(
               controller: answerController,
               autofocus: true,
@@ -187,19 +210,16 @@ class ParentGate {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => Navigator.pop(context, false),
             child: const Text('Stay here'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, answerController.text.trim() == '42'),
+            onPressed: () =>
+                Navigator.pop(context, answerController.text.trim() == '42'),
             child: const Text('Continue'),
           ),
         ],
-      ),
-    );
-    answerController.dispose();
-    return result ?? false;
-  }
+      );
 }
 
 Future<void> showCelebration(

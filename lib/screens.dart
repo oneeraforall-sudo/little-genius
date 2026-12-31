@@ -199,40 +199,14 @@ class RoleSelectScreen extends StatelessWidget {
 
   Future<void> _openAdmin(BuildContext context, AppState state) async {
     if (!await ParentGate.show(context) || !context.mounted) return;
-    final pinController = TextEditingController();
-    final unlocked = await showDialog<bool>(
+    final result = await showDialog<_AdminPinResult>(
           context: context,
           barrierDismissible: false,
-          builder: (dialogContext) => AlertDialog(
-            title: const Text('Admin PIN'),
-            content: TextField(
-              controller: pinController,
-              autofocus: true,
-              keyboardType: TextInputType.number,
-              maxLength: 4,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Enter 4-digit PIN'),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(
-                  dialogContext,
-                  pinController.text == state.adminPin,
-                ),
-                child: const Text('Unlock'),
-              ),
-            ],
-          ),
+          builder: (_) => _AdminPinDialog(pin: state.adminPin),
         ) ??
-        false;
-    final attemptedPin = pinController.text.isNotEmpty;
-    pinController.dispose();
-    if (!unlocked || !context.mounted) {
-      if (context.mounted && attemptedPin) {
+        _AdminPinResult.cancelled;
+    if (result != _AdminPinResult.unlocked || !context.mounted) {
+      if (result == _AdminPinResult.incorrect && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Incorrect Admin PIN.')),
         );
@@ -244,6 +218,56 @@ class RoleSelectScreen extends StatelessWidget {
       MaterialPageRoute(builder: (_) => AdminDemoScreen(state: state)),
     );
   }
+}
+
+enum _AdminPinResult { cancelled, incorrect, unlocked }
+
+class _AdminPinDialog extends StatefulWidget {
+  const _AdminPinDialog({required this.pin});
+
+  final String pin;
+
+  @override
+  State<_AdminPinDialog> createState() => _AdminPinDialogState();
+}
+
+class _AdminPinDialogState extends State<_AdminPinDialog> {
+  final controller = TextEditingController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Admin PIN'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          maxLength: 4,
+          obscureText: true,
+          decoration: const InputDecoration(labelText: 'Enter 4-digit PIN'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () =>
+                Navigator.pop(context, _AdminPinResult.cancelled),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+              context,
+              controller.text == widget.pin
+                  ? _AdminPinResult.unlocked
+                  : _AdminPinResult.incorrect,
+            ),
+            child: const Text('Unlock'),
+          ),
+        ],
+      );
 }
 
 class _RoleCard extends StatelessWidget {
@@ -1845,58 +1869,17 @@ class RewardsScreen extends StatelessWidget {
     }
 
     Future<void> _changePin() async {
-      final oldPin = TextEditingController();
-      final newPin = TextEditingController();
-      final confirmed = await showDialog<bool>(
+      final newPin = await showDialog<String>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Change Admin PIN'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: oldPin,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: 4,
-                decoration: const InputDecoration(labelText: 'Current PIN'),
-              ),
-              TextField(
-                controller: newPin,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: 4,
-                decoration: const InputDecoration(labelText: 'New 4-digit PIN'),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () => Navigator.pop(
-                context,
-                oldPin.text == widget.state.adminPin &&
-                    RegExp(r'^\d{4}$').hasMatch(newPin.text),
-              ),
-              child: const Text('Save PIN'),
-            ),
-          ],
-        ),
+        builder: (_) => _ChangeAdminPinDialog(currentPin: widget.state.adminPin),
       );
-      final wasValid = confirmed == true;
-      if (wasValid) await widget.state.setAdminPin(newPin.text);
-      oldPin.dispose();
-      newPin.dispose();
+      if (newPin != null) await widget.state.setAdminPin(newPin);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(wasValid
-              ? 'Admin PIN updated.'
-              : 'PIN not changed. Check the current PIN and enter four digits.'),
-        ),
-      );
+      if (newPin != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Admin PIN updated.')),
+        );
+      }
     }
 
     Future<void> _backupRestore() async {
@@ -1940,30 +1923,10 @@ class RewardsScreen extends StatelessWidget {
           ),
         );
       } else {
-        final controller = TextEditingController();
         final raw = await showDialog<String>(
           context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Import JSON backup'),
-            content: TextField(
-              controller: controller,
-              minLines: 5,
-              maxLines: 10,
-              decoration:
-                  const InputDecoration(hintText: 'Paste a Little Genius backup'),
-            ),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel')),
-              FilledButton(
-                  onPressed: () =>
-                      Navigator.pop(context, controller.text.trim()),
-                  child: const Text('Restore')),
-            ],
-          ),
+          builder: (_) => const _BackupImportDialog(),
         );
-        controller.dispose();
         if (raw == null || !mounted) return;
         try {
           await widget.state.importAdminData(raw);
@@ -2510,6 +2473,112 @@ class RewardsScreen extends StatelessWidget {
                         ),
                       ),
               child: const Text('Save'),
+            ),
+          ],
+        );
+  }
+
+  class _ChangeAdminPinDialog extends StatefulWidget {
+    const _ChangeAdminPinDialog({required this.currentPin});
+
+    final String currentPin;
+
+    @override
+    State<_ChangeAdminPinDialog> createState() => _ChangeAdminPinDialogState();
+  }
+
+  class _ChangeAdminPinDialogState extends State<_ChangeAdminPinDialog> {
+    final current = TextEditingController();
+    final next = TextEditingController();
+    String? error;
+
+    @override
+    void dispose() {
+      current.dispose();
+      next.dispose();
+      super.dispose();
+    }
+
+    @override
+    Widget build(BuildContext context) => AlertDialog(
+          title: const Text('Change Admin PIN'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: current,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: const InputDecoration(labelText: 'Current PIN'),
+              ),
+              TextField(
+                controller: next,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: const InputDecoration(labelText: 'New 4-digit PIN'),
+              ),
+              if (error != null)
+                Text(error!, style: const TextStyle(color: Colors.red)),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (current.text != widget.currentPin ||
+                    !RegExp(r'^\d{4}$').hasMatch(next.text)) {
+                  setState(() => error =
+                      'Enter the current PIN and a new 4-digit PIN.');
+                  return;
+                }
+                Navigator.pop(context, next.text);
+              },
+              child: const Text('Save PIN'),
+            ),
+          ],
+        );
+  }
+
+  class _BackupImportDialog extends StatefulWidget {
+    const _BackupImportDialog();
+
+    @override
+    State<_BackupImportDialog> createState() => _BackupImportDialogState();
+  }
+
+  class _BackupImportDialogState extends State<_BackupImportDialog> {
+    final controller = TextEditingController();
+
+    @override
+    void dispose() {
+      controller.dispose();
+      super.dispose();
+    }
+
+    @override
+    Widget build(BuildContext context) => AlertDialog(
+          title: const Text('Import JSON backup'),
+          content: TextField(
+            controller: controller,
+            minLines: 5,
+            maxLines: 10,
+            decoration:
+                const InputDecoration(hintText: 'Paste a Little Genius backup'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.pop(context, controller.text.trim()),
+              child: const Text('Restore'),
             ),
           ],
         );
