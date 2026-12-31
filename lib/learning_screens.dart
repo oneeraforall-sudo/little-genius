@@ -92,12 +92,224 @@ class LearningHubScreen extends StatelessWidget {
             color: const Color(0xFFFFD6E0),
             onTap: () => _push(context, SpeakLearnScreen(state: state)),
           ),
+          if (state.learningModules.any(
+            (module) =>
+                module.visible &&
+                (module.age == state.ageGroup || module.age == 'all'),
+          )) ...[
+            const SizedBox(height: 10),
+            const SectionHeading(
+              'More Learning / नए फीचर्स',
+              subtitle: 'More activities made by your grown-up.',
+              emoji: '✨',
+            ),
+            ...state.learningModules
+                .where((module) =>
+                    module.visible &&
+                    (module.age == state.ageGroup || module.age == 'all'))
+                .map((module) => _HubTile(
+                      title: module.title,
+                      subtitle: module.hindiTitle,
+                      emoji: module.emoji,
+                      color: Color(module.colorValue),
+                      onTap: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              _CustomModuleScreen(state: state, module: module),
+                        ),
+                      ),
+                    )),
+          ],
+          ..._customActivityTiles(context),
         ],
       );
 
   void _push(BuildContext context, Widget page) {
     Navigator.push<void>(context, MaterialPageRoute(builder: (_) => page));
   }
+
+  List<Widget> _customActivityTiles(BuildContext context) {
+    final moduleIds = state.learningModules.map((module) => module.id).toSet();
+    final categories = state.adminActivities
+        .where((item) =>
+            item.visible &&
+            item.age == state.ageGroup &&
+            !moduleIds.contains(item.module))
+        .map((item) => item.module)
+        .toSet();
+    final hasVisibleModule = state.learningModules.any((module) =>
+        module.visible &&
+        (module.age == state.ageGroup || module.age == 'all'));
+    return [
+      if (categories.isNotEmpty && !hasVisibleModule) ...[
+        const SizedBox(height: 10),
+        const SectionHeading(
+          'More Learning / नए फीचर्स',
+          subtitle: 'More activities made by your grown-up.',
+          emoji: '✨',
+        ),
+      ],
+      for (final category in categories)
+        _HubTile(
+          title: category,
+          subtitle: state.adminActivities
+              .firstWhere((item) =>
+                  item.module == category &&
+                  item.visible &&
+                  item.age == state.ageGroup)
+              .title,
+          emoji: state.adminActivities
+              .firstWhere((item) =>
+                  item.module == category &&
+                  item.visible &&
+                  item.age == state.ageGroup)
+              .emoji,
+          color: const Color(0xFFFFE6BE),
+          onTap: () => Navigator.push<void>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => _CustomActivitiesScreen(
+                state: state,
+                moduleName: category,
+              ),
+            ),
+          ),
+        ),
+    ];
+  }
+}
+
+class _CustomActivitiesScreen extends StatelessWidget {
+  const _CustomActivitiesScreen({
+    required this.state,
+    required this.moduleName,
+  });
+
+  final AppState state;
+  final String moduleName;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: state,
+        builder: (context, _) {
+          final items = state.adminActivities
+              .where((item) =>
+                  item.module == moduleName &&
+                  item.age == state.ageGroup &&
+                  item.visible)
+              .toList();
+          return Scaffold(
+            appBar: AppBar(title: Text(moduleName)),
+            body: ListView(
+              padding: const EdgeInsets.all(18),
+              children: [
+                ...items.map((item) => KidCard(
+                      color: Colors.white,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${item.emoji}  ${item.title}',
+                              style: const TextStyle(
+                                  fontSize: 19, fontWeight: FontWeight.w900)),
+                          Text(item.hindiTitle),
+                          if (item.narration.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(item.narration),
+                            ),
+                          for (var index = 0; index < item.steps.length; index++)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                  'Step ${index + 1}: ${item.steps[index]}'),
+                            ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: IconButton(
+                              tooltip: 'Listen',
+                              onPressed: () => unawaited(state.speak(
+                                  item.narration.isEmpty
+                                      ? item.title
+                                      : item.narration)),
+                              icon: const Icon(Icons.volume_up_rounded),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )),
+              ],
+            ),
+          );
+        },
+      );
+}
+
+class _CustomModuleScreen extends StatelessWidget {
+  const _CustomModuleScreen({required this.state, required this.module});
+
+  final AppState state;
+  final LearningModule module;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: state,
+        builder: (context, _) {
+          final activities = state.adminActivities
+              .where((item) =>
+                  item.module == module.id &&
+                  item.visible &&
+                  item.age == state.ageGroup)
+              .toList();
+          return Scaffold(
+            appBar: AppBar(title: Text(module.title)),
+            body: ListView(
+              padding: const EdgeInsets.all(18),
+              children: [
+                SectionHeading(module.hindiTitle, emoji: module.emoji),
+                if (activities.isEmpty)
+                  const KidCard(
+                    color: Colors.white,
+                    child: Text('Ask your grown-up to add a lesson here.'),
+                  ),
+                ...activities.map((item) => KidCard(
+                      color: Colors.white,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${item.emoji}  ${item.title}',
+                              style: const TextStyle(
+                                  fontSize: 19, fontWeight: FontWeight.w900)),
+                          Text(item.hindiTitle),
+                          if (item.narration.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(item.narration),
+                            ),
+                          for (var i = 0; i < item.steps.length; i++)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text('${i + 1}. ${item.steps[i]}'),
+                            ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: IconButton(
+                              tooltip: 'Listen',
+                              onPressed: () =>
+                                  unawaited(state.speak(item.narration.isEmpty
+                                      ? item.title
+                                      : item.narration)),
+                              icon: const Icon(Icons.volume_up_rounded),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )),
+              ],
+            ),
+          );
+        },
+      );
 }
 
 class _HubTile extends StatelessWidget {
@@ -1119,6 +1331,9 @@ class _GuidedDiyScreenState extends State<GuidedDiyScreen> {
 
   Future<void> _speakStep(int index) {
     final item = widget.project.steps[index];
+    if (item.hindi.isEmpty) {
+      return widget.state.speak('Step ${index + 1}. ${item.english}');
+    }
     return widget.state.speakBilingual(
       'Step ${index + 1}. ${item.english}',
       'चरण ${index + 1}। ${item.hindi}',
@@ -1211,9 +1426,12 @@ class _GuidedDiyScreenState extends State<GuidedDiyScreen> {
                               craft: widget.project.craft,
                               projectId: widget.project.id,
                             ),
-                            child: Center(
-                              child: Text(widget.project.emoji, style: const TextStyle(fontSize: 42)),
-                            ),
+                            child: widget.project.id == 'boat'
+                                ? null
+                                : Center(
+                                    child: Text(widget.project.emoji,
+                                        style: const TextStyle(fontSize: 42)),
+                                  ),
                           ),
                         ),
                       ),
@@ -1297,7 +1515,96 @@ class _DiyStepPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final fill = Paint()..style = PaintingStyle.fill;
-    if (craft) {
+    if (projectId == 'boat') {
+      final paper = Rect.fromCenter(center: center, width: 150, height: 104);
+      final outline = Paint()
+        ..color = ForestColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3;
+      final page = Paint()
+        ..color = const Color(0xFFFFF1C7)
+        ..style = PaintingStyle.fill;
+      final fold = Paint()
+        ..color = ForestColors.coral
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round;
+      final cx = center.dx;
+      final cy = center.dy;
+      final left = cx - 72;
+      final right = cx + 72;
+      final top = cy - 48;
+      final bottom = cy + 48;
+      if (step == 0) {
+        canvas.drawRect(paper, page);
+        canvas.drawRect(paper, outline);
+        for (var x = left + 8; x < right - 4; x += 14) {
+          canvas.drawLine(Offset(x, cy), Offset(x + 7, cy), fold);
+        }
+        canvas.drawLine(Offset(left + 18, cy - 28), Offset(cx - 8, cy - 28), fold);
+        canvas.drawLine(Offset(right - 18, cy + 28), Offset(cx + 8, cy + 28), fold);
+        final arrows = Path()
+          ..moveTo(cx - 8, cy - 28)
+          ..lineTo(cx - 18, cy - 36)
+          ..moveTo(cx - 8, cy - 28)
+          ..lineTo(cx - 18, cy - 20)
+          ..moveTo(cx + 8, cy + 28)
+          ..lineTo(cx + 18, cy + 20)
+          ..moveTo(cx + 8, cy + 28)
+          ..lineTo(cx + 18, cy + 36);
+        canvas.drawPath(arrows, fold);
+      } else if (step == 1) {
+        canvas.drawRect(paper, page);
+        canvas.drawRect(paper, outline);
+        final roof = Path()
+          ..moveTo(left, top)
+          ..lineTo(cx, cy + 2)
+          ..lineTo(right, top)
+          ..close();
+        canvas.drawPath(roof, fold);
+        canvas.drawLine(Offset(left, top), Offset(cx - 15, top + 22), fold);
+        canvas.drawLine(Offset(right, top), Offset(cx + 15, top + 22), fold);
+        canvas.drawLine(Offset(left, bottom), Offset(right, bottom), outline);
+      } else if (step == 2) {
+        final diamond = Path()
+          ..moveTo(cx, top - 4)
+          ..lineTo(right, cy)
+          ..lineTo(cx, bottom + 4)
+          ..lineTo(left, cy)
+          ..close();
+        canvas.drawPath(diamond, page);
+        canvas.drawPath(diamond, outline);
+        canvas.drawLine(Offset(left, cy), Offset(cx, bottom + 4), fold);
+        canvas.drawLine(Offset(right, cy), Offset(cx, bottom + 4), fold);
+        canvas.drawLine(Offset(cx, top - 4), Offset(cx, bottom + 4), outline);
+      } else {
+        final water = Paint()
+          ..color = const Color(0xFF8FD9EF)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4;
+        final hull = Path()
+          ..moveTo(cx - 68, cy + 12)
+          ..lineTo(cx + 68, cy + 12)
+          ..lineTo(cx + 42, cy + 48)
+          ..lineTo(cx - 42, cy + 48)
+          ..close();
+        canvas.drawPath(hull, page);
+        canvas.drawPath(hull, outline);
+        canvas.drawLine(Offset(cx, cy - 38), Offset(cx, cy + 11), fold);
+        canvas.drawLine(Offset(cx, cy - 38), Offset(cx - 30, cy + 2), fold);
+        canvas.drawLine(Offset(cx, cy - 38), Offset(cx + 30, cy + 2), fold);
+        for (var offset = -1; offset <= 1; offset++) {
+          final waveY = cy + 61 + offset * 9;
+          final wave = Path()
+            ..moveTo(cx - 75, waveY)
+            ..quadraticBezierTo(cx - 58, waveY - 8, cx - 40, waveY)
+            ..quadraticBezierTo(cx - 20, waveY + 8, cx, waveY)
+            ..quadraticBezierTo(cx + 20, waveY - 8, cx + 40, waveY)
+            ..quadraticBezierTo(cx + 58, waveY + 8, cx + 75, waveY);
+          canvas.drawPath(wave, water);
+        }
+      }
+    } else if (craft) {
       final paper = Rect.fromCenter(center: center, width: 145, height: 112);
       fill.color = const Color(0xFFFFF1C7);
       canvas.drawRRect(RRect.fromRectAndRadius(paper, const Radius.circular(9)), fill);
@@ -1364,12 +1671,17 @@ class _DiyStepPainter extends CustomPainter {
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(center.dx + 42, center.dy), width: 58, height: 58), const Radius.circular(12)), fill);
     } else {
       final colors = [ForestColors.coral, ForestColors.lemon, ForestColors.sky, ForestColors.mint];
-      final blockSize = 55.0;
-      final baseY = size.height - 46;
+      final blockSize = 42.0;
+      final baseY = size.height - 32;
       final count = step + 1;
       for (var i = 0; i < count; i++) {
         fill.color = colors[i % colors.length];
-        final rect = Rect.fromLTWH(center.dx - blockSize * (count / 2) + i * blockSize, baseY - blockSize * (i + 1), blockSize - 3, blockSize - 3);
+        final rect = Rect.fromLTWH(
+          center.dx - blockSize / 2,
+          baseY - blockSize * (i + 1),
+          blockSize - 3,
+          blockSize - 3,
+        );
         canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(8)), fill);
       }
       fill.color = ForestColors.lilac;

@@ -24,6 +24,11 @@ Little Genius is a lightweight, forest-themed learning app for children ages
   medals, themes, and mission packs
 - Parent-gated profile controls and local progress persistence using
   `shared_preferences`
+- Parent-math and four-digit PIN gated Admin Panel (default PIN `1234`) for
+  age-filtered custom activities, custom learning modules, and bundled Shorts
+  visibility; custom lessons appear in the Learning Garden
+- Admin JSON export/import, PIN changes, slower narration, and daily
+  screen-time limit choices in parent controls
 - No user photos, public child leaderboard, external video embeds, or 3D engine
 
 Voice narration uses the device/browser text-to-speech service, so no recorded

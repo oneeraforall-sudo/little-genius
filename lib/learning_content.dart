@@ -508,6 +508,29 @@ const _craftFinishes = [
   ('bookmark', 'Rainbow Bookmark', 'इंद्रधनुषी किताब निशान', '🔖', 'Ask your grown-up to cut a wide paper rectangle.', 'बड़े से चौड़ा कागज़ का आयत कटवाओ।', 'Bade se chauda kagaz ka aayat katvao.', 'Draw large rainbow stripes with crayons.', 'क्रेयॉन से इंद्रधनुष की बड़ी धारियाँ बनाओ।', 'Crayon se indradhanush ki badi dhaariyan banao.'),
 ];
 
+const _paperBoatSteps = [
+  DiyStepData(
+    'Fold the paper in half and press along the center crease.',
+    'कागज़ को आधा मोड़ो और बीच की सिलवट दबाओ।',
+    'Kagaz ko aadha modo aur beech ki silvat dabao.',
+  ),
+  DiyStepData(
+    'Fold both top corners inward to make a triangle roof.',
+    'छत जैसा त्रिकोण बनाने के लिए ऊपर के दोनों कोने अंदर मोड़ो।',
+    'Chhat jaisa trikone banane ke liye upar ke dono kone andar modo.',
+  ),
+  DiyStepData(
+    'Fold the bottom flaps up, then open and flatten the paper into a diamond.',
+    'नीचे की पट्टियाँ ऊपर मोड़ो, फिर खोलकर कागज़ को हीरे जैसा दबाओ।',
+    'Neeche ki pattiyan upar modo, phir kholkar kagaz ko heere jaisa dabao.',
+  ),
+  DiyStepData(
+    'Pull the two sides apart to open your finished boat. Float it with a grown-up.',
+    'तैयार नाव खोलने के लिए दोनों किनारे खींचो। बड़े के साथ इसे पानी पर तैराओ।',
+    'Taiyar naav kholne ke liye dono kinare kheencho. Bade ke saath ise paani par tarao.',
+  ),
+];
+
 final paperCraftsByAge = <String, List<DiyProject>>{
   for (final age in ['4-5', '5-6'])
     age: [
@@ -517,7 +540,7 @@ final paperCraftsByAge = <String, List<DiyProject>>{
           craft.$2,
           craft.$3,
           craft.$4,
-          [
+          craft.$1 == 'boat' ? _paperBoatSteps : [
             const DiyStepData('Gather paper, crayons, and a grown-up helper. Keep scissors with the grown-up.', 'कागज़, क्रेयॉन और बड़े को पास बुलाओ। कैंची बड़े के पास रहे।', 'Kagaz, crayon aur bade ko paas bulao. Kainchi bade ke paas rahe.'),
             DiyStepData(craft.$5, craft.$6, craft.$7),
             DiyStepData(craft.$8, craft.$9, craft.$10),

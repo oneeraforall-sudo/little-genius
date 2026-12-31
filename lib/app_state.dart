@@ -6,6 +6,120 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'content.dart';
 
+class AdminActivity {
+  const AdminActivity({
+    required this.id,
+    required this.module,
+    required this.age,
+    required this.title,
+    required this.hindiTitle,
+    required this.narration,
+    required this.steps,
+    required this.emoji,
+    this.visible = true,
+  });
+
+  final String id;
+  final String module;
+  final String age;
+  final String title;
+  final String hindiTitle;
+  final String narration;
+  final List<String> steps;
+  final String emoji;
+  final bool visible;
+
+  Map<String, Object> toJson() => {
+        'id': id,
+        'module': module,
+        'age': age,
+        'title': title,
+        'hindiTitle': hindiTitle,
+        'narration': narration,
+        'steps': steps,
+        'emoji': emoji,
+        'visible': visible,
+      };
+
+  factory AdminActivity.fromJson(Map<String, dynamic> json) {
+    final steps = json['steps'] ?? const [];
+    if (json['id'] is! String ||
+        json['module'] is! String ||
+        json['age'] is! String ||
+        json['title'] is! String ||
+        (json['hindiTitle'] != null && json['hindiTitle'] is! String) ||
+        (json['narration'] != null && json['narration'] is! String) ||
+        (json['emoji'] != null && json['emoji'] is! String) ||
+        (json['visible'] != null && json['visible'] is! bool) ||
+        steps is! List ||
+        steps.any((step) => step is! String)) {
+      throw const FormatException('The backup contains an invalid activity.');
+    }
+    return AdminActivity(
+      id: json['id'] as String,
+      module: json['module'] as String,
+      age: json['age'] as String,
+      title: json['title'] as String,
+      hindiTitle: json['hindiTitle'] as String? ?? '',
+      narration: json['narration'] as String? ?? '',
+      steps: steps.cast<String>(),
+      emoji: json['emoji'] as String? ?? '🌟',
+      visible: json['visible'] as bool? ?? true,
+    );
+  }
+}
+
+class LearningModule {
+  const LearningModule({
+    required this.id,
+    required this.title,
+    required this.hindiTitle,
+    required this.age,
+    required this.emoji,
+    required this.colorValue,
+    this.visible = true,
+  });
+
+  final String id;
+  final String title;
+  final String hindiTitle;
+  final String age;
+  final String emoji;
+  final int colorValue;
+  final bool visible;
+
+  Map<String, Object> toJson() => {
+        'id': id,
+        'title': title,
+        'hindiTitle': hindiTitle,
+        'age': age,
+        'emoji': emoji,
+        'colorValue': colorValue,
+        'visible': visible,
+      };
+
+  factory LearningModule.fromJson(Map<String, dynamic> json) {
+    if (json['id'] is! String ||
+        json['title'] is! String ||
+        (json['hindiTitle'] != null && json['hindiTitle'] is! String) ||
+        (json['age'] != null && json['age'] is! String) ||
+        (json['emoji'] != null && json['emoji'] is! String) ||
+        (json['visible'] != null && json['visible'] is! bool) ||
+        (json['colorValue'] != null && json['colorValue'] is! int)) {
+      throw const FormatException('The backup contains an invalid module.');
+    }
+    return LearningModule(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      hindiTitle: json['hindiTitle'] as String? ?? '',
+      age: json['age'] as String? ?? '4-5',
+      emoji: json['emoji'] as String? ?? '🌟',
+      colorValue: json['colorValue'] as int? ?? 0xFFFFE6BE,
+      visible: json['visible'] as bool? ?? true,
+    );
+  }
+}
+
 class AppState extends ChangeNotifier {
   AppState._(this._preferences);
 
@@ -25,6 +139,11 @@ class AppState extends ChangeNotifier {
   final Set<String> unlockedItems = {'avatar-fox', 'avatar-rabbit'};
   final Set<String> pausedContent = {};
   final Map<String, int> pointsByDay = {};
+  final List<AdminActivity> adminActivities = [];
+  final List<LearningModule> learningModules = [];
+  String adminPin = '1234';
+  bool slowVoice = true;
+  String screenTimeLimit = 'Off';
 
   static Future<AppState> load() async {
     final preferences = await SharedPreferences.getInstance();
@@ -108,7 +227,7 @@ class AppState extends ChangeNotifier {
   bool get discoveredWonderToday => wonderDays.contains(_dateKey(DateTime.now()));
 
   Future<void> speak(String text) async {
-    await _tts.setSpeechRate(0.43);
+    await _tts.setSpeechRate(slowVoice ? 0.32 : 0.43);
     await _tts.setPitch(1.08);
     await _tts.awaitSpeakCompletion(true);
     await _tts.speak(text);
@@ -119,7 +238,7 @@ class AppState extends ChangeNotifier {
     String hindi, {
     String romanHindi = '',
   }) async {
-    await _tts.setSpeechRate(0.43);
+    await _tts.setSpeechRate(slowVoice ? 0.32 : 0.43);
     await _tts.setPitch(1.08);
     await _tts.awaitSpeakCompletion(true);
     await _tts.setLanguage('en-US');
@@ -199,6 +318,138 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  Future<void> saveAdminActivity(AdminActivity activity) async {
+    final index = adminActivities.indexWhere((item) => item.id == activity.id);
+    if (index == -1) {
+      adminActivities.add(activity);
+    } else {
+      adminActivities[index] = activity;
+    }
+    await _save();
+  }
+
+  Future<void> deleteAdminActivity(String id) async {
+    adminActivities.removeWhere((item) => item.id == id);
+    await _save();
+  }
+
+  Future<void> setActivityVisibility(String id, bool visible) async {
+    final index = adminActivities.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    final item = adminActivities[index];
+    adminActivities[index] = AdminActivity(
+      id: item.id,
+      module: item.module,
+      age: item.age,
+      title: item.title,
+      hindiTitle: item.hindiTitle,
+      narration: item.narration,
+      steps: item.steps,
+      emoji: item.emoji,
+      visible: visible,
+    );
+    await _save();
+  }
+
+  Future<void> saveLearningModule(LearningModule module) async {
+    final index = learningModules.indexWhere((item) => item.id == module.id);
+    if (index == -1) {
+      learningModules.add(module);
+    } else {
+      learningModules[index] = module;
+    }
+    await _save();
+  }
+
+  Future<void> deleteLearningModule(String id) async {
+    learningModules.removeWhere((item) => item.id == id);
+    adminActivities.removeWhere((item) => item.module == id);
+    await _save();
+  }
+
+  Future<void> setAdminPin(String pin) async {
+    if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
+      throw ArgumentError.value(pin, 'pin', 'Admin PIN must contain four digits.');
+    }
+    adminPin = pin;
+    await _save();
+  }
+
+  Future<void> setParentControls({
+    bool? slowVoice,
+    String? screenTimeLimit,
+  }) async {
+    if (slowVoice != null) this.slowVoice = slowVoice;
+    if (screenTimeLimit != null &&
+        const {'Off', '15m', '30m'}.contains(screenTimeLimit)) {
+      this.screenTimeLimit = screenTimeLimit;
+    }
+    await _save();
+  }
+
+  String exportAdminData() => const JsonEncoder.withIndent('  ').convert({
+        'version': 1,
+        'adminPin': adminPin,
+        'slowVoice': slowVoice,
+        'screenTimeLimit': screenTimeLimit,
+        'activities': adminActivities.map((item) => item.toJson()).toList(),
+        'modules': learningModules.map((item) => item.toJson()).toList(),
+        'pausedContent': pausedContent.toList(),
+      });
+
+  Future<void> importAdminData(String raw) async {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map<String, dynamic> || decoded['version'] != 1) {
+      throw const FormatException('This backup is not a supported Little Genius backup.');
+    }
+    final activities = decoded['activities'];
+    final modules = decoded['modules'];
+    final paused = decoded['pausedContent'] ?? const [];
+    if (activities is! List ||
+        modules is! List ||
+        paused is! List ||
+        activities.any((item) => item is! Map<String, dynamic>) ||
+        modules.any((item) => item is! Map<String, dynamic>) ||
+        paused.any((item) => item is! String)) {
+      throw const FormatException(
+          'The backup is missing activities, modules, or content settings.');
+    }
+    final nextActivities = activities
+        .map((item) => AdminActivity.fromJson(item as Map<String, dynamic>))
+        .toList();
+    final nextModules = modules
+        .map((item) => LearningModule.fromJson(item as Map<String, dynamic>))
+        .toList();
+    if (decoded['adminPin'] != null && decoded['adminPin'] is! String) {
+      throw const FormatException('The backup contains an invalid Admin PIN.');
+    }
+    final pin = decoded['adminPin'] as String? ?? adminPin;
+    if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
+      throw const FormatException('The backup contains an invalid Admin PIN.');
+    }
+    if (decoded['slowVoice'] != null && decoded['slowVoice'] is! bool) {
+      throw const FormatException('The backup contains invalid voice settings.');
+    }
+    final limit = decoded['screenTimeLimit'];
+    if (limit != null &&
+        (limit is! String || !const {'Off', '15m', '30m'}.contains(limit))) {
+      throw const FormatException('The backup contains an invalid screen-time limit.');
+    }
+    adminActivities
+      ..clear()
+      ..addAll(nextActivities);
+    learningModules
+      ..clear()
+      ..addAll(nextModules);
+    pausedContent
+      ..clear()
+      ..addAll(paused.cast<String>());
+    adminPin = pin;
+    slowVoice = decoded['slowVoice'] as bool? ?? slowVoice;
+    if (limit != null) screenTimeLimit = limit as String;
+    await _save();
+  }
+
   bool owns(String id) => unlockedItems.contains(id);
   bool claimedToday(Mission mission) =>
       claimedMissions.contains('${_dateKey(DateTime.now())}|$ageGroup|${mission.id}');
@@ -222,6 +473,11 @@ class AppState extends ChangeNotifier {
       'unlockedItems': unlockedItems.toList(),
       'pausedContent': pausedContent.toList(),
       'pointsByDay': pointsByDay,
+      'adminActivities': adminActivities.map((item) => item.toJson()).toList(),
+      'learningModules': learningModules.map((item) => item.toJson()).toList(),
+      'adminPin': adminPin,
+      'slowVoice': slowVoice,
+      'screenTimeLimit': screenTimeLimit,
     };
     final saved = await _preferences.setString(_storageKey, jsonEncode(data));
     if (!saved) throw StateError('Could not save Little Genius progress locally.');
@@ -250,6 +506,23 @@ class AppState extends ChangeNotifier {
     final savedPoints = data['pointsByDay'] as Map<String, dynamic>? ?? const {};
     for (final entry in savedPoints.entries) {
       pointsByDay[entry.key] = entry.value as int;
+    }
+    adminActivities.addAll(
+      (data['adminActivities'] as List<dynamic>? ?? const [])
+          .map((item) => AdminActivity.fromJson(item as Map<String, dynamic>)),
+    );
+    learningModules.addAll(
+      (data['learningModules'] as List<dynamic>? ?? const [])
+          .map((item) => LearningModule.fromJson(item as Map<String, dynamic>)),
+    );
+    final savedPin = data['adminPin'] as String?;
+    if (savedPin != null && RegExp(r'^\d{4}$').hasMatch(savedPin)) {
+      adminPin = savedPin;
+    }
+    slowVoice = data['slowVoice'] as bool? ?? slowVoice;
+    final savedLimit = data['screenTimeLimit'] as String?;
+    if (savedLimit != null && const {'Off', '15m', '30m'}.contains(savedLimit)) {
+      screenTimeLimit = savedLimit;
     }
   }
 

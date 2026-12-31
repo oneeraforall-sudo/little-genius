@@ -177,10 +177,10 @@ class RoleSelectScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 _RoleCard(
                   emoji: '🧑‍💻',
-                  title: 'Admin demo',
-                  subtitle: 'Preview the local activity catalogue',
+                  title: 'Admin panel',
+                  subtitle: 'Manage local learning content',
                   color: ForestColors.lilac,
-                  onTap: () => _openGrownUp(context, state, AdminDemoScreen(state: state)),
+                  onTap: () => _openAdmin(context, state),
                 ),
               ],
             ),
@@ -195,6 +195,54 @@ class RoleSelectScreen extends StatelessWidget {
   ) async {
     if (!await ParentGate.show(context) || !context.mounted) return;
     Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
+  Future<void> _openAdmin(BuildContext context, AppState state) async {
+    if (!await ParentGate.show(context) || !context.mounted) return;
+    final pinController = TextEditingController();
+    final unlocked = await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Admin PIN'),
+            content: TextField(
+              controller: pinController,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              maxLength: 4,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Enter 4-digit PIN'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(
+                  dialogContext,
+                  pinController.text == state.adminPin,
+                ),
+                child: const Text('Unlock'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    final attemptedPin = pinController.text.isNotEmpty;
+    pinController.dispose();
+    if (!unlocked || !context.mounted) {
+      if (context.mounted && attemptedPin) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Incorrect Admin PIN.')),
+        );
+      }
+      return;
+    }
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => AdminDemoScreen(state: state)),
+    );
   }
 }
 
@@ -776,6 +824,62 @@ class DiyScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+            ...state.adminActivities
+                .where((item) =>
+                    item.module == 'DIY Tasks' &&
+                    item.age == state.ageGroup &&
+                    item.visible)
+                .map(
+              (activity) {
+                final diySteps = activity.steps.isEmpty
+                    ? [
+                        DiyStepData(
+                          activity.narration.isEmpty
+                              ? activity.title
+                              : activity.narration,
+                          activity.hindiTitle,
+                          '',
+                        ),
+                      ]
+                    : activity.steps
+                        .map((step) =>
+                            DiyStepData(step, activity.hindiTitle, ''))
+                        .toList();
+                final project = DiyProject(
+                  activity.id,
+                  activity.title,
+                  activity.hindiTitle,
+                  activity.emoji,
+                  diySteps,
+                );
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: KidCard(
+                    color: const Color(0xFFDFF4FF),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            GuidedDiyScreen(state: state, project: project),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(activity.emoji,
+                            style: const TextStyle(fontSize: 35)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(activity.title,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w900, fontSize: 16)),
+                        ),
+                        const Icon(Icons.arrow_forward_ios_rounded, size: 18),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 12),
             SectionHeading('Missions for ages ${state.ageGroup}', subtitle: 'Safe, screen-free adventures around your home.', emoji: '🏠'),
@@ -1606,6 +1710,39 @@ class RewardsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
                 KidCard(
+                  color: const Color(0xFFE8F5E9),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Toddler play controls',
+                          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Slow voice for toddlers'),
+                        subtitle: const Text('Use a gentler narration speed.'),
+                        value: widget.state.slowVoice,
+                        onChanged: (value) =>
+                            widget.state.setParentControls(slowVoice: value),
+                      ),
+                      const Text('Daily screen-time limit',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: ['15m', '30m', 'Off']
+                            .map((limit) => ChoiceChip(
+                                  label: Text(limit),
+                                  selected: widget.state.screenTimeLimit == limit,
+                                  onSelected: (_) => widget.state
+                                      .setParentControls(screenTimeLimit: limit),
+                                ))
+                            .toList(),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                KidCard(
                   color: const Color(0xFFE5F0FF),
                   child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1636,65 +1773,745 @@ class RewardsScreen extends StatelessWidget {
 
   class _AdminDemoScreenState extends State<AdminDemoScreen> {
     late String selectedAge = widget.state.ageGroup;
+    static const modules = [
+      'Shorts',
+      'DIY Tasks',
+      'Speak & Learn',
+      'Daily Discovery Cards',
+      'Hindi/English Flashcards',
+      'Stories',
+      'Quizzes',
+      'Weekly Challenges',
+      'More Learning',
+    ];
+
+    Future<void> _editActivity({
+      AdminActivity? activity,
+      required String module,
+    }) async {
+      final result = await showDialog<AdminActivity>(
+        context: context,
+        builder: (context) => _ActivityEditor(
+          activity: activity,
+          initialModule: module,
+          initialAge: selectedAge,
+          moduleOptions: [
+            ...modules.where((item) => item != 'More Learning'),
+            ...widget.state.learningModules.map((item) => item.id),
+          ],
+        ),
+      );
+      if (result != null) await widget.state.saveAdminActivity(result);
+    }
+
+    Future<void> _createModule({LearningModule? existing}) async {
+      final result = await showDialog<LearningModule>(
+        context: context,
+        builder: (context) => _ModuleEditor(
+          module: existing,
+          age: selectedAge,
+        ),
+      );
+      if (result != null) await widget.state.saveLearningModule(result);
+    }
+
+    Future<void> _adminSettings() async {
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (context) => SafeArea(
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.password_rounded),
+                title: const Text('Change Admin PIN'),
+                onTap: () {
+                  Navigator.pop(context);
+                  unawaited(_changePin());
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.backup_rounded),
+                title: const Text('Export / Import Data (JSON)'),
+                onTap: () {
+                  Navigator.pop(context);
+                  unawaited(_backupRestore());
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Future<void> _changePin() async {
+      final oldPin = TextEditingController();
+      final newPin = TextEditingController();
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Change Admin PIN'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: oldPin,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: const InputDecoration(labelText: 'Current PIN'),
+              ),
+              TextField(
+                controller: newPin,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: const InputDecoration(labelText: 'New 4-digit PIN'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => Navigator.pop(
+                context,
+                oldPin.text == widget.state.adminPin &&
+                    RegExp(r'^\d{4}$').hasMatch(newPin.text),
+              ),
+              child: const Text('Save PIN'),
+            ),
+          ],
+        ),
+      );
+      final wasValid = confirmed == true;
+      if (wasValid) await widget.state.setAdminPin(newPin.text);
+      oldPin.dispose();
+      newPin.dispose();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(wasValid
+              ? 'Admin PIN updated.'
+              : 'PIN not changed. Check the current PIN and enter four digits.'),
+        ),
+      );
+    }
+
+    Future<void> _backupRestore() async {
+      final action = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Admin data backup'),
+          content: const Text(
+              'Export creates a copyable JSON backup. Import replaces Admin activities, modules, and parent controls on this device.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context, null),
+                child: const Text('Cancel')),
+            OutlinedButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Import')),
+            FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Export')),
+          ],
+        ),
+      );
+      if (action == null || !mounted) return;
+      if (action) {
+        final json = widget.state.exportAdminData();
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Export JSON backup'),
+            content: SizedBox(
+              width: 520,
+              child: SingleChildScrollView(
+                child: SelectableText(json),
+              ),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Done')),
+            ],
+          ),
+        );
+      } else {
+        final controller = TextEditingController();
+        final raw = await showDialog<String>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Import JSON backup'),
+            content: TextField(
+              controller: controller,
+              minLines: 5,
+              maxLines: 10,
+              decoration:
+                  const InputDecoration(hintText: 'Paste a Little Genius backup'),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel')),
+              FilledButton(
+                  onPressed: () =>
+                      Navigator.pop(context, controller.text.trim()),
+                  child: const Text('Restore')),
+            ],
+          ),
+        );
+        controller.dispose();
+        if (raw == null || !mounted) return;
+        try {
+          await widget.state.importAdminData(raw);
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Admin data restored.')),
+            );
+          }
+        } on FormatException catch (error) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(error.message)),
+            );
+          }
+        }
+      }
+    }
 
     @override
     Widget build(BuildContext context) => AnimatedBuilder(
           animation: widget.state,
-          builder: (context, _) {
-            final missions = <Mission>[...missionsByAge[selectedAge]!];
-            for (final pack in bonusMissions.keys) {
-              if (widget.state.owns(pack)) missions.addAll(bonusMissions[pack]!);
-            }
-            return Scaffold(
-              appBar: AppBar(title: const Text('Admin · content library')),
-              body: ListView(
-                padding: const EdgeInsets.all(18),
-                children: [
-                  const SectionHeading(
-                    'Manage the forest library',
-                    subtitle: 'Pause or restore bundled content by age. Changes are saved on this device.',
-                    emoji: '🧑‍💻',
+          builder: (context, _) => DefaultTabController(
+            key: ValueKey(widget.state.learningModules.length),
+            length: modules.length,
+            child: Builder(
+              builder: (context) => Scaffold(
+                appBar: AppBar(
+                  title: const Text('Admin · content library'),
+                  actions: [
+                    IconButton(
+                      tooltip: 'Admin settings',
+                      onPressed: _adminSettings,
+                      icon: const Icon(Icons.settings_outlined),
+                    ),
+                  ],
+                  bottom: TabBar(
+                    isScrollable: true,
+                    tabs: modules.map((item) => Tab(text: item)).toList(),
                   ),
-                  Wrap(
-                    spacing: 8,
-                    children: ageBands
-                        .map((age) => ChoiceChip(
-                              label: Text('$age years'),
-                              selected: selectedAge == age,
-                              onSelected: (_) => setState(() => selectedAge = age),
+                ),
+                body: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                      child: Wrap(
+                        spacing: 8,
+                        children: ageBands
+                            .map((age) => ChoiceChip(
+                                  label: Text('$age years'),
+                                  selected: selectedAge == age,
+                                  onSelected: (_) =>
+                                      setState(() => selectedAge = age),
+                                ))
+                            .toList(),
+                      ),
+                    ),
+                    Expanded(
+                      child: TabBarView(
+                        children: modules
+                            .map((module) => _buildModuleTab(module))
+                            .toList(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+    Widget _buildModuleTab(String module) {
+      if (module == 'More Learning') {
+        return ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            const SectionHeading(
+              'More Learning / नए फीचर्स',
+              subtitle: 'Create and manage custom learning categories.',
+              emoji: '✨',
+            ),
+            PlayfulButton(
+              label: 'Create New Feature / Module',
+              icon: Icons.add_circle_outline,
+              color: ForestColors.leaf,
+              onPressed: () => _createModule(),
+            ),
+            const SizedBox(height: 12),
+            ...widget.state.learningModules.map((module) => KidCard(
+                  color: Colors.white,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Text(module.emoji,
+                            style: const TextStyle(fontSize: 32)),
+                        title: Text(module.title),
+                        subtitle: Text(
+                            '${module.hindiTitle} · ${module.age} years'),
+                        trailing: Switch(
+                          value: module.visible,
+                          onChanged: (visible) => widget.state.saveLearningModule(
+                            LearningModule(
+                              id: module.id,
+                              title: module.title,
+                              hindiTitle: module.hindiTitle,
+                              age: module.age,
+                              emoji: module.emoji,
+                              colorValue: module.colorValue,
+                              visible: visible,
+                            ),
+                          ),
+                        ),
+                        onTap: () => _createModule(existing: module),
+                      ),
+                      Row(
+                        children: [
+                          TextButton.icon(
+                            onPressed: () =>
+                                _editActivity(module: module.id),
+                            icon: const Icon(Icons.add),
+                            label: const Text('Add lesson'),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            tooltip: 'Delete module',
+                            onPressed: () async {
+                              final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (context) => AlertDialog(
+                                      title: const Text('Delete this module?'),
+                                      content: const Text(
+                                          'Its custom lessons will also be deleted.'),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context, false),
+                                          child: const Text('Cancel'),
+                                        ),
+                                        FilledButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context, true),
+                                          child: const Text('Delete'),
+                                        ),
+                                      ],
+                                    ),
+                                  ) ??
+                                  false;
+                              if (confirmed) {
+                                await widget.state.deleteLearningModule(module.id);
+                              }
+                            },
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                )),
+          ],
+        );
+      }
+      final items = widget.state.adminActivities
+          .where((item) => item.module == module && item.age == selectedAge)
+          .toList();
+      final legacyMissions = module == 'Weekly Challenges'
+          ? <Mission>[...missionsByAge[selectedAge]!]
+          : <Mission>[];
+      return ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          SectionHeading(
+            module,
+            subtitle:
+                'Add, edit, preview, and hide custom ${module.toLowerCase()} for ${ageLabel(selectedAge)}.',
+            emoji: '🧑‍💻',
+          ),
+          PlayfulButton(
+            label: 'Add New Activity',
+            icon: Icons.add_rounded,
+            color: ForestColors.leaf,
+            onPressed: () => _editActivity(module: module),
+          ),
+          if (module == 'Shorts') ...[
+            const SizedBox(height: 12),
+            const SectionHeading('Bundled Shorts', emoji: '📱'),
+            ...shortStories[selectedAge]!.map((story) => KidCard(
+                  color: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  child: SwitchListTile(
+                    secondary:
+                        Text(story.emoji, style: const TextStyle(fontSize: 28)),
+                    title: Text(story.title,
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text('${ageLabel(selectedAge)} · ${story.tag}'),
+                    value: widget.state.shortIsActive(selectedAge, story),
+                    onChanged: (_) =>
+                        widget.state.toggleShort(selectedAge, story),
+                  ),
+                )),
+          ],
+          if (legacyMissions.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const SectionHeading('Bundled home missions', emoji: '🔎'),
+            ...legacyMissions.map((mission) => KidCard(
+                  color: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  child: SwitchListTile(
+                    secondary: Text(mission.emoji,
+                        style: const TextStyle(fontSize: 28)),
+                    title: Text(mission.title),
+                    value: widget.state.missionIsActive(selectedAge, mission),
+                    onChanged: (_) =>
+                        widget.state.toggleMission(selectedAge, mission),
+                  ),
+                )),
+          ],
+          const SizedBox(height: 12),
+          if (items.isEmpty)
+            const KidCard(
+              color: Colors.white,
+              child: Text('No custom activities yet. Add one to get started.'),
+            ),
+          ...items.map((item) => KidCard(
+                color: Colors.white,
+                child: Column(
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Text(item.emoji,
+                          style: const TextStyle(fontSize: 30)),
+                      title: Text(item.title),
+                      subtitle: Text(
+                          '${item.hindiTitle} · ${item.steps.length} steps'),
+                      trailing: Switch(
+                        value: item.visible,
+                        onChanged: (visible) =>
+                            widget.state.setActivityVisibility(item.id, visible),
+                      ),
+                      onTap: () => _editActivity(
+                        activity: item,
+                        module: module,
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        TextButton.icon(
+                          onPressed: () => unawaited(widget.state.speak(
+                              item.narration.isEmpty
+                                  ? item.title
+                                  : item.narration)),
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: const Text('Preview as Kid'),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          tooltip: 'Edit activity',
+                          onPressed: () => _editActivity(
+                            activity: item,
+                            module: module,
+                          ),
+                          icon: const Icon(Icons.edit_outlined),
+                        ),
+                        IconButton(
+                          tooltip: 'Delete activity',
+                          onPressed: () async {
+                            final confirmed = await showDialog<bool>(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: const Text('Delete this activity?'),
+                                    content: Text('“${item.title}” will be removed.'),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.pop(context, false),
+                                        child: const Text('Cancel'),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () =>
+                                            Navigator.pop(context, true),
+                                        child: const Text('Delete'),
+                                      ),
+                                    ],
+                                  ),
+                                ) ??
+                                false;
+                            if (confirmed) {
+                              await widget.state.deleteAdminActivity(item.id);
+                            }
+                          },
+                          icon: const Icon(Icons.delete_outline),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              )),
+        ],
+      );
+    }
+  }
+
+  class _ActivityEditor extends StatefulWidget {
+    const _ActivityEditor({
+      required this.activity,
+      required this.initialModule,
+      required this.initialAge,
+      required this.moduleOptions,
+    });
+
+    final AdminActivity? activity;
+    final String initialModule;
+    final String initialAge;
+    final List<String> moduleOptions;
+
+    @override
+    State<_ActivityEditor> createState() => _ActivityEditorState();
+  }
+
+  class _ActivityEditorState extends State<_ActivityEditor> {
+    late final title = TextEditingController(text: widget.activity?.title ?? '');
+    late final hindi = TextEditingController(text: widget.activity?.hindiTitle ?? '');
+    late final narration =
+        TextEditingController(text: widget.activity?.narration ?? '');
+    late final steps = TextEditingController(
+        text: widget.activity?.steps.join('\n') ?? '');
+    late final emoji = TextEditingController(text: widget.activity?.emoji ?? '🌟');
+    late String module =
+        widget.activity?.module ?? widget.initialModule;
+    late String age = widget.activity?.age ?? widget.initialAge;
+
+    @override
+    void dispose() {
+      title.dispose();
+      hindi.dispose();
+      narration.dispose();
+      steps.dispose();
+      emoji.dispose();
+      super.dispose();
+    }
+
+    @override
+    Widget build(BuildContext context) => AlertDialog(
+          title: Text(widget.activity == null ? 'Add activity' : 'Edit activity'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    value: module,
+                    decoration: const InputDecoration(labelText: 'Module'),
+                    items: widget.moduleOptions
+                        .map((item) => DropdownMenuItem(
+                              value: item,
+                              child: Text(item),
                             ))
                         .toList(),
+                    onChanged: (value) =>
+                        setState(() => module = value ?? module),
                   ),
-                  const SizedBox(height: 16),
-                  const SectionHeading('Home missions', emoji: '🔎'),
-                  ...missions.map((mission) => KidCard(
-                        color: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        child: SwitchListTile(
-                          secondary: Text(mission.emoji, style: const TextStyle(fontSize: 28)),
-                          title: Text(mission.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                          subtitle: Text('${ageLabel(selectedAge)} · ${mission.pack == null ? 'Core mission' : 'Bonus pack'}'),
-                          value: widget.state.missionIsActive(selectedAge, mission),
-                          onChanged: (_) => widget.state.toggleMission(selectedAge, mission),
-                        ),
-                      )),
-                  const SizedBox(height: 16),
-                  const SectionHeading('Narrated Shorts', emoji: '📱'),
-                  ...shortStories[selectedAge]!.map((story) => KidCard(
-                        color: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        child: SwitchListTile(
-                          secondary: Text(story.emoji, style: const TextStyle(fontSize: 28)),
-                          title: Text(story.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-                          subtitle: Text('${ageLabel(selectedAge)} · ${story.tag}'),
-                          value: widget.state.shortIsActive(selectedAge, story),
-                          onChanged: (_) => widget.state.toggleShort(selectedAge, story),
-                        ),
-                      )),
+                  DropdownButtonFormField<String>(
+                    value: age,
+                    decoration: const InputDecoration(labelText: 'Age group'),
+                    items: ageBands
+                        .map((item) => DropdownMenuItem(
+                              value: item,
+                              child: Text('$item years'),
+                            ))
+                        .toList(),
+                    onChanged: (value) => setState(() => age = value ?? age),
+                  ),
+                  TextField(
+                    controller: title,
+                    onChanged: (_) => setState(() {}),
+                    decoration: const InputDecoration(labelText: 'Title in English'),
+                  ),
+                  TextField(
+                    controller: hindi,
+                    decoration: const InputDecoration(labelText: 'Title in Hindi'),
+                  ),
+                  TextField(
+                    controller: emoji,
+                    decoration: const InputDecoration(
+                        labelText: 'Activity icon / visual (emoji)'),
+                  ),
+                  TextField(
+                    controller: narration,
+                    minLines: 2,
+                    maxLines: 4,
+                    decoration:
+                        const InputDecoration(labelText: 'Voice narration'),
+                  ),
+                  TextField(
+                    controller: steps,
+                    minLines: 3,
+                    maxLines: 8,
+                    decoration: const InputDecoration(
+                        labelText: 'Step-by-step instructions (one per line)'),
+                  ),
                 ],
               ),
-            );
-          },
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel')),
+            FilledButton(
+              onPressed: title.text.trim().isEmpty
+                  ? null
+                  : () => Navigator.pop(
+                        context,
+                        AdminActivity(
+                          id: widget.activity?.id ??
+                              'activity-${DateTime.now().microsecondsSinceEpoch}',
+                          module: module,
+                          age: age,
+                          title: title.text.trim(),
+                          hindiTitle: hindi.text.trim(),
+                          narration: narration.text.trim(),
+                          steps: steps.text
+                              .split('\n')
+                              .map((item) => item.trim())
+                              .where((item) => item.isNotEmpty)
+                              .toList(),
+                          emoji: emoji.text.trim().isEmpty
+                              ? '🌟'
+                              : emoji.text.trim(),
+                          visible: widget.activity?.visible ?? true,
+                        ),
+                      ),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+  }
+
+  class _ModuleEditor extends StatefulWidget {
+    const _ModuleEditor({required this.module, required this.age});
+
+    final LearningModule? module;
+    final String age;
+
+    @override
+    State<_ModuleEditor> createState() => _ModuleEditorState();
+  }
+
+  class _ModuleEditorState extends State<_ModuleEditor> {
+    late final title = TextEditingController(text: widget.module?.title ?? '');
+    late final hindi =
+        TextEditingController(text: widget.module?.hindiTitle ?? '');
+    late final emoji = TextEditingController(text: widget.module?.emoji ?? '✨');
+    late String age = widget.module?.age ?? widget.age;
+    late int color = widget.module?.colorValue ?? 0xFFFFE6BE;
+    static const colors = [
+      0xFFFFE6BE,
+      0xFFDFF4FF,
+      0xFFE9E0FF,
+      0xFFDFF2D8,
+      0xFFFFD6E0,
+      0xFFFFF1C7,
+    ];
+
+    @override
+    void dispose() {
+      title.dispose();
+      hindi.dispose();
+      emoji.dispose();
+      super.dispose();
+    }
+
+    @override
+    Widget build(BuildContext context) => AlertDialog(
+          title: Text(widget.module == null ? 'Create learning module' : 'Edit module'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                    controller: title,
+                    onChanged: (_) => setState(() {}),
+                    decoration: const InputDecoration(
+                        labelText: 'Module title in English')),
+                TextField(
+                    controller: hindi,
+                    decoration:
+                        const InputDecoration(labelText: 'Module title in Hindi')),
+                TextField(
+                    controller: emoji,
+                    decoration:
+                        const InputDecoration(labelText: 'Module icon / emoji')),
+                DropdownButtonFormField<String>(
+                  value: age,
+                  decoration:
+                      const InputDecoration(labelText: 'Target age group'),
+                  items: [
+                    ...ageBands.map((item) => DropdownMenuItem(
+                          value: item,
+                          child: Text('$item years'),
+                        )),
+                    const DropdownMenuItem(value: 'all', child: Text('All ages')),
+                  ],
+                  onChanged: (value) => setState(() => age = value ?? age),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  children: colors
+                      .map((value) => InkWell(
+                            onTap: () => setState(() => color = value),
+                            child: CircleAvatar(
+                              backgroundColor: Color(value),
+                              child: color == value
+                                  ? const Icon(Icons.check)
+                                  : null,
+                            ),
+                          ))
+                      .toList(),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel')),
+            FilledButton(
+              onPressed: title.text.trim().isEmpty
+                  ? null
+                  : () => Navigator.pop(
+                        context,
+                        LearningModule(
+                          id: widget.module?.id ??
+                              'module-${DateTime.now().microsecondsSinceEpoch}',
+                          title: title.text.trim(),
+                          hindiTitle: hindi.text.trim(),
+                          age: age,
+                          emoji: emoji.text.trim().isEmpty
+                              ? '✨'
+                              : emoji.text.trim(),
+                          colorValue: color,
+                          visible: widget.module?.visible ?? true,
+                        ),
+                      ),
+              child: const Text('Save'),
+            ),
+          ],
         );
   }
 

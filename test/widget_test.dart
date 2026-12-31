@@ -40,6 +40,18 @@ void main() {
     }
   });
 
+  test('paper water boat instructions have one illustrated step per stage', () {
+    for (final age in ['4-5', '5-6']) {
+      final boat = paperCraftsByAge[age]!
+          .firstWhere((project) => project.id == 'boat');
+      expect(boat.steps, hasLength(4));
+      expect(boat.steps[0].english, contains('Fold the paper in half'));
+      expect(boat.steps[1].english, contains('top corners inward'));
+      expect(boat.steps[2].english, contains('diamond'));
+      expect(boat.steps[3].english, contains('finished boat'));
+    }
+  });
+
   test('mission rewards and unlocked items persist locally', () async {
     final state = await AppState.load();
     final mission = state.missions.first;
@@ -56,6 +68,60 @@ void main() {
     expect(restored.coins, 5);
     expect(restored.owns('avatar-bear'), isTrue);
     expect(restored.claimedToday(mission), isTrue);
+  });
+
+  test('admin content, modules, PIN, and parent controls persist locally', () async {
+    final state = await AppState.load();
+    await state.setAdminPin('2468');
+    await state.setParentControls(slowVoice: false, screenTimeLimit: '15m');
+    await state.saveAdminActivity(const AdminActivity(
+      id: 'custom-diy',
+      module: 'DIY Tasks',
+      age: '4-5',
+      title: 'Paper boat',
+      hindiTitle: 'कागज़ की नाव',
+      narration: 'Fold the paper.',
+      steps: ['Fold the paper', 'Open the boat'],
+      emoji: '⛵',
+    ));
+    await state.saveLearningModule(const LearningModule(
+      id: 'module-nature',
+      title: 'Nature',
+      hindiTitle: 'प्रकृति',
+      age: 'all',
+      emoji: '🌱',
+      colorValue: 0xFFDFF2D8,
+    ));
+
+    final restored = await AppState.load();
+    expect(restored.adminPin, '2468');
+    expect(restored.slowVoice, isFalse);
+    expect(restored.screenTimeLimit, '15m');
+    expect(restored.adminActivities.single.steps, ['Fold the paper', 'Open the boat']);
+    expect(restored.learningModules.single.title, 'Nature');
+  });
+
+  test('Admin JSON backup restores content and rejects unsupported versions', () async {
+    final source = await AppState.load();
+    await source.saveAdminActivity(const AdminActivity(
+      id: 'custom-card',
+      module: 'Stories',
+      age: '3-4',
+      title: 'Little cloud',
+      hindiTitle: 'नन्हा बादल',
+      narration: 'Hello cloud.',
+      steps: ['Look up'],
+      emoji: '☁️',
+    ));
+    final backup = source.exportAdminData();
+
+    final destination = await AppState.load();
+    await destination.importAdminData(backup);
+    expect(destination.adminActivities.single.title, 'Little cloud');
+    await expectLater(
+      destination.importAdminData('{"version":2,"activities":[],"modules":[]}'),
+      throwsFormatException,
+    );
   });
 
   testWidgets('child home opens the age-filtered narrated Shorts feed', (tester) async {
