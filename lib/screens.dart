@@ -1466,6 +1466,7 @@ class RewardsScreen extends StatelessWidget {
         return;
       }
       if (item.kind == 'avatar') await state.chooseAvatar(item.id);
+      if (!context.mounted) return;
       await showCelebration(context, title: 'Unlocked!', message: '${item.title} is yours!', reward: item.emoji);
     }
   }
