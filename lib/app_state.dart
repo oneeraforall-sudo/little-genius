@@ -6,6 +6,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'content.dart';
+import 'shorts_content.dart';
 
 class AdminActivity {
   const AdminActivity({
@@ -147,6 +148,11 @@ class AppState extends ChangeNotifier {
   final Map<String, int> pointsByDay = {};
   final List<AdminActivity> adminActivities = [];
   final List<LearningModule> learningModules = [];
+  final List<KidShort> kidShorts = [
+    for (var index = 0; index < builtInKidShorts.length; index++)
+      builtInKidShorts[index].copyWith(order: index),
+  ];
+  final Set<String> shortClaps = {};
   String adminPin = '1234';
   bool slowVoice = true;
   String screenTimeLimit = 'Off';
@@ -362,6 +368,54 @@ class AppState extends ChangeNotifier {
     await _save();
   }
 
+  Future<void> saveKidShort(KidShort short) async {
+    final index = kidShorts.indexWhere((item) => item.id == short.id);
+    if (index == -1) {
+      final order = short.order >= 999
+          ? kidShorts.fold<int>(
+                  0, (maximum, item) => item.order > maximum ? item.order : maximum) +
+              1
+          : short.order;
+      kidShorts.add(short.copyWith(order: order));
+    } else {
+      kidShorts[index] = short;
+    }
+    await _save();
+  }
+
+  Future<void> deleteKidShort(String id) async {
+    kidShorts.removeWhere((item) => item.id == id);
+    await _save();
+  }
+
+  Future<void> moveKidShort(String id, int direction) async {
+    final ordered = [...kidShorts]
+      ..sort((a, b) {
+        final featured = (b.featured ? 1 : 0).compareTo(a.featured ? 1 : 0);
+        return featured != 0 ? featured : a.order.compareTo(b.order);
+      });
+    final index = ordered.indexWhere((item) => item.id == id);
+    final target = index + direction;
+    if (index < 0 || target < 0 || target >= ordered.length) return;
+    final current = ordered[index];
+    final other = ordered[target];
+    ordered[index] = other.copyWith(order: current.order);
+    ordered[target] = current.copyWith(order: other.order);
+    kidShorts
+      ..clear()
+      ..addAll(ordered);
+    await _save();
+  }
+
+  Future<bool> clapForShort(String id) async {
+    final claim = '${_dateKey(DateTime.now())}|$id';
+    if (!shortClaps.add(claim)) return false;
+    totalStars++;
+    _awardPoints(_dateKey(DateTime.now()), 1);
+    await _save();
+    return true;
+  }
+
   Future<void> setActivityVisibility(String id, bool visible) async {
     final index = adminActivities.indexWhere((item) => item.id == id);
     if (index < 0) return;
@@ -520,28 +574,37 @@ class AppState extends ChangeNotifier {
   }
 
   String exportAdminData() => const JsonEncoder.withIndent('  ').convert({
-        'version': 1,
+        'version': 2,
         'adminPin': adminPin,
         'slowVoice': slowVoice,
         'screenTimeLimit': screenTimeLimit,
         'activities': adminActivities.map((item) => item.toJson()).toList(),
         'modules': learningModules.map((item) => item.toJson()).toList(),
+        'shorts': kidShorts.map((item) => item.toJson()).toList(),
         'pausedContent': pausedContent.toList(),
       });
 
   Future<void> importAdminData(String raw) async {
     final decoded = jsonDecode(raw);
-    if (decoded is! Map<String, dynamic> || decoded['version'] != 1) {
+    if (decoded is! Map<String, dynamic> ||
+        !const {1, 2}.contains(decoded['version'])) {
       throw const FormatException('This backup is not a supported Little Genius backup.');
     }
     final activities = decoded['activities'];
     final modules = decoded['modules'];
+    final shorts = decoded['shorts'];
+    if (decoded['version'] == 2 && shorts is! List) {
+      throw const FormatException('The backup does not include the Kids Shorts library.');
+    }
     final paused = decoded['pausedContent'] ?? const [];
     if (activities is! List ||
         modules is! List ||
         paused is! List ||
+        (shorts != null && shorts is! List) ||
         activities.any((item) => item is! Map<String, dynamic>) ||
         modules.any((item) => item is! Map<String, dynamic>) ||
+        (shorts is List &&
+            shorts.any((item) => item is! Map<String, dynamic>)) ||
         paused.any((item) => item is! String)) {
       throw const FormatException(
           'The backup is missing activities, modules, or content settings.');
@@ -552,6 +615,11 @@ class AppState extends ChangeNotifier {
     final nextModules = modules
         .map((item) => LearningModule.fromJson(item as Map<String, dynamic>))
         .toList();
+    final nextShorts = shorts is List
+        ? shorts
+            .map((item) => KidShort.fromJson(item as Map<String, dynamic>))
+            .toList()
+        : null;
     if (decoded['adminPin'] != null && decoded['adminPin'] is! String) {
       throw const FormatException('The backup contains an invalid Admin PIN.');
     }
@@ -574,6 +642,11 @@ class AppState extends ChangeNotifier {
     learningModules
       ..clear()
       ..addAll(nextModules);
+    if (nextShorts != null) {
+      kidShorts
+        ..clear()
+        ..addAll(nextShorts);
+    }
     pausedContent
       ..clear()
       ..addAll(paused.cast<String>());
@@ -613,6 +686,8 @@ class AppState extends ChangeNotifier {
       'pointsByDay': pointsByDay,
       'adminActivities': adminActivities.map((item) => item.toJson()).toList(),
       'learningModules': learningModules.map((item) => item.toJson()).toList(),
+      'kidShorts': kidShorts.map((item) => item.toJson()).toList(),
+      'shortClaps': shortClaps.toList(),
       'adminPin': adminPin,
       'slowVoice': slowVoice,
       'screenTimeLimit': screenTimeLimit,
@@ -662,6 +737,16 @@ class AppState extends ChangeNotifier {
     learningModules.addAll(
       (data['learningModules'] as List<dynamic>? ?? const [])
           .map((item) => LearningModule.fromJson(item as Map<String, dynamic>)),
+    );
+    final savedShorts = data['kidShorts'] as List<dynamic>?;
+    if (savedShorts != null) {
+      kidShorts
+        ..clear()
+        ..addAll(savedShorts
+            .map((item) => KidShort.fromJson(item as Map<String, dynamic>)));
+    }
+    shortClaps.addAll(
+      (data['shortClaps'] as List<dynamic>? ?? const []).cast<String>(),
     );
     final savedPin = data['adminPin'] as String?;
     if (savedPin != null && RegExp(r'^\d{4}$').hasMatch(savedPin)) {

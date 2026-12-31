@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'content.dart';
 import 'kid_widgets.dart';
+import 'kids_shorts_screen.dart';
 import 'learning_content.dart';
 import 'learning_screens.dart';
 
@@ -2172,12 +2173,13 @@ class _KidShellState extends State<KidShell> {
       DiyScreen(state: widget.state),
       RewardsScreen(state: widget.state),
     ];
-    const labels = ['Home', 'Games', 'Art', 'Rewards'];
+    const labels = ['Home', 'Games', 'Art', 'Rewards', 'Shorts'];
     const icons = [
       Icons.home_rounded,
       Icons.extension_rounded,
       Icons.brush_rounded,
       Icons.stars_rounded,
+      Icons.play_circle_fill_rounded,
     ];
     return PopScope<void>(
       canPop: false,
@@ -2231,7 +2233,13 @@ class _KidShellState extends State<KidShell> {
                   (i) => Expanded(
                     child: InkWell(
                       borderRadius: BorderRadius.circular(24),
-                      onTap: () => setState(() => index = i),
+                      onTap: () {
+                        if (i == 4) {
+                          unawaited(_openShorts());
+                        } else {
+                          setState(() => index = i);
+                        }
+                      },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -2529,8 +2537,8 @@ class ForestHome extends StatelessWidget {
                       Expanded(
                         child: _IslandStop(
                           key: const ValueKey('kids-shorts-tile'),
-                          title: 'Stories',
-                          subtitle: 'Shorts & storybook',
+                          title: 'Stories & Shorts',
+                          subtitle: 'Vertical stories & shorts',
                           emoji: '🏰',
                           color: const Color(0xFFE6DFFF),
                           onTap: openShorts,
@@ -3124,16 +3132,16 @@ class _MissionDetailScreenState extends State<MissionDetailScreen> {
       );
 }
 
-class ShortsScreen extends StatefulWidget {
-  const ShortsScreen({super.key, required this.state});
+class LegacyShortsScreen extends StatefulWidget {
+  const LegacyShortsScreen({super.key, required this.state});
 
   final AppState state;
 
   @override
-  State<ShortsScreen> createState() => _ShortsScreenState();
+  State<LegacyShortsScreen> createState() => _LegacyShortsScreenState();
 }
 
-class _ShortsScreenState extends State<ShortsScreen> {
+class _LegacyShortsScreenState extends State<LegacyShortsScreen> {
   late final PageController controller = PageController();
   int page = 0;
   bool leaving = false;
@@ -4165,6 +4173,19 @@ class RewardsScreen extends StatelessWidget {
             onPressed: () => _editActivity(module: module),
           ),
           if (module == 'Shorts') ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.video_library_rounded),
+              label: const Text('Manage Kids Shorts · Upload / Edit Videos'),
+              onPressed: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => KidsShortsManagerScreen(
+                    state: widget.state,
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 12),
             const SectionHeading('Bundled Shorts', emoji: '📱'),
             ...shortStories[selectedAge]!.map((story) => KidCard(

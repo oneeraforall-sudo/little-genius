@@ -4,6 +4,7 @@ import 'package:little_genius/app_state.dart';
 import 'package:little_genius/content.dart';
 import 'package:little_genius/learning_content.dart';
 import 'package:little_genius/screens.dart';
+import 'package:little_genius/shorts_content.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -50,6 +51,21 @@ void main() {
       expect(boat.steps[2].english, contains('diamond'));
       expect(boat.steps[3].english, contains('finished boat'));
     }
+  });
+
+  test('offline Kids Shorts catalog fills every featured learning category',
+      () {
+    for (final category in shortCategories) {
+      expect(
+        builtInKidShorts.where((short) => short.category == category).length,
+        greaterThanOrEqualTo(5),
+        reason: category,
+      );
+    }
+    expect(
+      builtInKidShorts.map((short) => short.id).toSet().length,
+      builtInKidShorts.length,
+    );
   });
 
   test('mission rewards and unlocked items persist locally', () async {
@@ -140,15 +156,51 @@ void main() {
       steps: ['Look up'],
       emoji: '☁️',
     ));
+    final featuredShort = source.kidShorts.first.copyWith(
+      title: 'Edited Mummy Short',
+      featured: true,
+      videoUrl: 'https://example.com/short.mp4',
+    );
+    await source.saveKidShort(featuredShort);
     final backup = source.exportAdminData();
 
     final destination = await AppState.load();
     await destination.importAdminData(backup);
     expect(destination.adminActivities.single.title, 'Little cloud');
+    expect(
+      destination.kidShorts.firstWhere((short) => short.id == featuredShort.id).title,
+      'Edited Mummy Short',
+    );
+    expect(
+      destination.kidShorts.firstWhere((short) => short.id == featuredShort.id).featured,
+      isTrue,
+    );
+    expect(destination.kidShorts, hasLength(builtInKidShorts.length));
+    expect(destination.kidShorts
+        .where((short) => short.category == 'Joyful Rhymes'), hasLength(5));
     await expectLater(
       destination.importAdminData('{"version":2,"activities":[],"modules":[]}'),
       throwsFormatException,
     );
+  });
+
+  test('Kids Shorts are age-matched, reorderable, and claps reward once daily',
+      () async {
+    final state = await AppState.load();
+    final short = state.kidShorts.first;
+    expect(short.age, '2-3');
+    expect(await state.clapForShort(short.id), isTrue);
+    expect(await state.clapForShort(short.id), isFalse);
+    expect(state.totalStars, 1);
+
+    final hidden = short.copyWith(visible: false, featured: true);
+    await state.saveKidShort(hidden);
+    await state.moveKidShort(short.id, 1);
+    final restored = await AppState.load();
+    final restoredShort = restored.kidShorts.firstWhere((item) => item.id == short.id);
+    expect(restoredShort.visible, isFalse);
+    expect(restoredShort.featured, isTrue);
+    expect(restored.totalStars, 1);
   });
 
   testWidgets('child home opens the age-filtered narrated Shorts feed', (tester) async {
@@ -165,11 +217,24 @@ void main() {
     await tester.ensureVisible(shortsTile);
     await tester.pumpAndSettle();
     await tester.tap(shortsTile);
-    await tester.pumpAndSettle();
-    expect(find.text('Pip and the Letter P'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    final feed = find.byType(PageView);
+    expect(feed, findsOneWidget);
+    expect(tester.widget<PageView>(feed).scrollDirection, Axis.vertical);
+    expect(find.text('Sharing Makes Two Smiles'), findsOneWidget);
     expect(find.text('Little Red Ball'), findsNothing);
-    expect(find.text('Play story'), findsOneWidget);
-    expect(find.textContaining('ages 4-5'), findsWidgets);
+    expect(find.text('Clap / Yay! 👏'), findsOneWidget);
+    expect(find.textContaining('4-5 years'), findsWidgets);
+    await tester.drag(feed, const Offset(0, -450));
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.text('Good Morning, Thank You, Sorry'), findsOneWidget);
+    await tester.tap(find.byTooltip('Parent-locked exit'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('18 + 24 = ?'), findsOneWidget);
+    await tester.tap(find.text('Stay here'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Good Morning, Thank You, Sorry'), findsOneWidget);
   });
 
   testWidgets('parent signup completes the three-step child setup',
@@ -256,5 +321,19 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(TabBar),
+        matching: find.text('Shorts'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final manageShorts = find.text('Manage Kids Shorts · Upload / Edit Videos');
+    await tester.ensureVisible(manageShorts);
+    await tester.tap(manageShorts);
+    await tester.pumpAndSettle();
+    expect(find.text('Shorts Video Manager'), findsOneWidget);
+    expect(find.text('Mummy Says Hello'), findsOneWidget);
+    expect(find.text('Upload Video / Create Animated Short'), findsOneWidget);
   });
 }
