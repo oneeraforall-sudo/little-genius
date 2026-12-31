@@ -114,6 +114,26 @@ class AppState extends ChangeNotifier {
     await _tts.speak(text);
   }
 
+  Future<void> speakBilingual(
+    String english,
+    String hindi, {
+    String romanHindi = '',
+  }) async {
+    await _tts.setSpeechRate(0.43);
+    await _tts.setPitch(1.08);
+    await _tts.awaitSpeakCompletion(true);
+    await _tts.setLanguage('en-US');
+    await _tts.speak(english);
+    final hindiAvailable = await _tts.isLanguageAvailable('hi-IN') == true;
+    if (hindiAvailable) await _tts.setLanguage('hi-IN');
+    await _tts.speak(hindi);
+    if (romanHindi.isNotEmpty) {
+      await _tts.setLanguage('en-US');
+      await _tts.speak(romanHindi);
+    }
+    await _tts.setLanguage('en-US');
+  }
+
   Future<void> stopSpeaking() => _tts.stop();
 
   Future<void> setProfile({

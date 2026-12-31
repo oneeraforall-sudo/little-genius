@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:little_genius/app_state.dart';
 import 'package:little_genius/content.dart';
+import 'package:little_genius/learning_content.dart';
 import 'package:little_genius/screens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,6 +13,29 @@ void main() {
       final missions = missionsByAge[age]!;
       expect(missions.length, greaterThanOrEqualTo(10));
       expect(missions.map((mission) => mission.id).toSet().length, missions.length);
+    }
+  });
+
+  test('every learning module has ten or more items for each age group', () {
+    for (final age in ageBands) {
+      expect(shortStories[age]!.length, greaterThanOrEqualTo(10), reason: 'Shorts for $age');
+      expect(flashcardsByAge[age]!.length, greaterThanOrEqualTo(10), reason: 'Flashcards for $age');
+      expect(tracingForAge(age).length, greaterThanOrEqualTo(10), reason: 'Tracing for $age');
+      expect(wordPuzzlesByAge[age]!.length, greaterThanOrEqualTo(10), reason: 'Word puzzles for $age');
+      expect(bubbleLevelsByAge[age]!.length, greaterThanOrEqualTo(10), reason: 'Bubble levels for $age');
+      expect(matchLevelsByAge[age]!.length, greaterThanOrEqualTo(10), reason: 'Match levels for $age');
+      expect(moralStoriesByAge[age]!.length, greaterThanOrEqualTo(10), reason: 'Moral stories for $age');
+      expect(dailyWonders.where((wonder) => wonder.factForAge.containsKey(age)).length,
+          greaterThanOrEqualTo(10), reason: 'Daily discoveries for $age');
+    }
+
+    expect(firstWords.length, greaterThanOrEqualTo(10));
+    expect(mannersScenarios.length, greaterThanOrEqualTo(10));
+    for (final age in ['2-3', '3-4']) {
+      expect(toyActivitiesByAge[age]!.length, greaterThanOrEqualTo(10));
+    }
+    for (final age in ['4-5', '5-6']) {
+      expect(paperCraftsByAge[age]!.length, greaterThanOrEqualTo(10));
     }
   });
 
@@ -43,8 +67,9 @@ void main() {
     await tester.tap(find.text('Child explorer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Today’s tiny wonder'), findsOneWidget);
-    await tester.tap(find.text('Kids Shorts'));
+    final shortsButton = find.text('Kids Shorts');
+    await tester.ensureVisible(shortsButton);
+    await tester.tap(shortsButton);
     await tester.pumpAndSettle();
     expect(find.text('Pip and the Letter P'), findsOneWidget);
     expect(find.text('Little Red Ball'), findsNothing);

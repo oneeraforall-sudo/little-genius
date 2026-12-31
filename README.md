@@ -12,6 +12,13 @@ Little Genius is a lightweight, forest-themed learning app for children ages
   in each band, plus unlockable bonus packs
 - Full-screen vertical Kids Shorts feed with original rhymes, phonics, and
   mini-stories narrated with text-to-speech; captions can be tapped to speak
+- Age-filtered bilingual flashcards, Hindi phonics, guided letter tracing,
+  spelling puzzles, bubble-pop and matching games, and illustrated moral stories
+- A prominent Speak & Learn area with first family words for toddlers and
+  interactive good-manners scenarios for older preschoolers
+- Ten guided toy-play activities for ages 2–4 and ten four-step bilingual paper
+  crafts for ages 4–6, with custom-drawn step illustrations
+- Twelve age-tailored Daily Discovery cards
 - Daily age-tailored discovery card and weekly check-in challenge
 - Cartoon avatar picker, family-only storybook score board, coin rewards,
   medals, themes, and mission packs

@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'content.dart';
 import 'kid_widgets.dart';
+import 'learning_content.dart';
+import 'learning_screens.dart';
 
 class LittleGeniusApp extends StatefulWidget {
   const LittleGeniusApp({super.key, required this.state});
@@ -260,6 +262,8 @@ class _KidShellState extends State<KidShell> {
         openShorts: _openShorts,
         openAvatar: _openAvatar,
         openDiy: () => setState(() => index = 1),
+        openLearning: _openLearning,
+        openSpeakLearn: _openSpeakLearn,
       ),
       DiyScreen(state: widget.state),
       RewardsScreen(state: widget.state),
@@ -336,6 +340,20 @@ class _KidShellState extends State<KidShell> {
     );
   }
 
+  Future<void> _openLearning() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => LearningHubScreen(state: widget.state)),
+    );
+  }
+
+  Future<void> _openSpeakLearn() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (_) => SpeakLearnScreen(state: widget.state)),
+    );
+  }
+
   Future<void> _openParentSettings() async {
     if (!await ParentGate.show(context) || !mounted) return;
     await Navigator.push<void>(
@@ -366,12 +384,16 @@ class ForestHome extends StatelessWidget {
     required this.openShorts,
     required this.openAvatar,
     required this.openDiy,
+    required this.openLearning,
+    required this.openSpeakLearn,
   });
 
   final AppState state;
   final VoidCallback openShorts;
   final VoidCallback openAvatar;
   final VoidCallback openDiy;
+  final VoidCallback openLearning;
+  final VoidCallback openSpeakLearn;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -410,6 +432,31 @@ class ForestHome extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
+            KidCard(
+              color: const Color(0xFFFFD6E0),
+              onTap: openSpeakLearn,
+              child: Row(
+                children: [
+                  const Text('🗣️', style: TextStyle(fontSize: 44)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Speak & Learn / बोलना सीखें',
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 3),
+                        Text(state.ageGroup == '2-3' || state.ageGroup == '3-4'
+                            ? 'Say your first family words together'
+                            : 'Practice magic words and kind manners'),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.arrow_forward_ios_rounded, size: 18),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
             const SectionHeading('Choose an adventure', subtitle: 'Little activities, lots of happy discoveries.', emoji: '🗺️'),
             Row(
               children: [
@@ -433,6 +480,14 @@ class ForestHome extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+            _AdventureTile(
+              emoji: '🌱',
+              title: 'Learning Garden',
+              subtitle: 'Letters, words, games & stories',
+              color: const Color(0xFFFFE6BE),
+              onTap: openLearning,
             ),
             const SizedBox(height: 22),
             _DailyWonderCard(state: state),
@@ -681,6 +736,46 @@ class DiyScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
+            const SectionHeading(
+              'Make, play & discover',
+              subtitle: 'Hands-on projects with a grown-up nearby.',
+              emoji: '🎨',
+            ),
+            ...(state.ageGroup == '2-3' || state.ageGroup == '3-4'
+                    ? toyActivitiesByAge[state.ageGroup]!
+                    : paperCraftsByAge[state.ageGroup]!)
+                .map(
+              (project) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: KidCard(
+                  color: project.craft ? const Color(0xFFE9E0FF) : const Color(0xFFDFF4FF),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => GuidedDiyScreen(state: state, project: project),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(project.emoji, style: const TextStyle(fontSize: 35)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(project.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                            Text(project.hindiTitle, style: const TextStyle(color: ForestColors.leaf, fontWeight: FontWeight.w700)),
+                            Text(project.craft ? '4 visual craft steps' : '4 guided toy-play steps'),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.arrow_forward_ios_rounded, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             SectionHeading('Missions for ages ${state.ageGroup}', subtitle: 'Safe, screen-free adventures around your home.', emoji: '🏠'),
             ...state.missions.map(
               (mission) => Padding(
