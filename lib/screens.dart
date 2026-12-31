@@ -512,15 +512,17 @@ class _ParentSignUpScreenState extends State<ParentSignUpScreen> {
                               size: 18,
                             ),
                             const SizedBox(width: 7),
-                            Text(
-                              strongPassword
-                                  ? 'Strong password'
-                                  : 'Use 8+ characters, uppercase, lowercase & a number',
-                              style: TextStyle(
-                                color: strongPassword
-                                    ? const Color(0xFF159B69)
-                                    : const Color(0xFF64748B),
-                                fontSize: 12,
+                            Expanded(
+                              child: Text(
+                                strongPassword
+                                    ? 'Strong password'
+                                    : 'Use 8+ characters, uppercase, lowercase & a number',
+                                style: TextStyle(
+                                  color: strongPassword
+                                      ? const Color(0xFF159B69)
+                                      : const Color(0xFF64748B),
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
                           ],

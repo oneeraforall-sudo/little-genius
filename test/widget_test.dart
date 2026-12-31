@@ -200,6 +200,7 @@ void main() {
     final consent = find.byType(CheckboxListTile);
     await tester.ensureVisible(consent);
     await tester.tap(consent);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Finish & Start Playing!'));
     await tester.pumpAndSettle();
 
@@ -233,7 +234,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Admin Console'), findsOneWidget);
-    await tester.tap(find.text('Content'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Content'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Admin · content library'), findsOneWidget);
     expect(
