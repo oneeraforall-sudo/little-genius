@@ -32,14 +32,14 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: "3.38.5"
           cache: true
 
       - name: Install Flutter dependencies
         run: flutter pub get
 
-      # Generate the Gradle wrapper in the runner; keep build tooling out of the
-      # repository and invoke Flutter without any interactive setup.
+      # Flutter 3.38.5 and Android Gradle Plugin 8.7.3 support Gradle 8.9.
+      # Generate the missing wrapper in CI without interactive setup.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
