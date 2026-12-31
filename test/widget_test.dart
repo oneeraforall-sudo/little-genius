@@ -175,7 +175,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Admin · content library'), findsOneWidget);
-    expect(find.text('Shorts'), findsOneWidget);
-    expect(find.text('More Learning'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TabBar),
+        matching: find.text('Shorts'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(TabBar),
+        matching: find.text('More Learning'),
+      ),
+      findsOneWidget,
+    );
   });
 }
