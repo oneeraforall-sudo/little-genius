@@ -48,7 +48,7 @@ jobs:
       # Flutter 3.38.5 and Android Gradle Plugin 8.7.3 support Gradle 8.9.
       # Generate the missing wrapper in CI without interactive setup.
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.9"
 
@@ -59,7 +59,7 @@ jobs:
         run: flutter build apk --debug
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: little-genius-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
