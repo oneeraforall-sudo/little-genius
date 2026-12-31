@@ -2314,7 +2314,7 @@ class RewardsScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<String>(
-                    value: module,
+                    initialValue: module,
                     decoration: const InputDecoration(labelText: 'Module'),
                     items: widget.moduleOptions
                         .map((item) => DropdownMenuItem(
@@ -2326,7 +2326,7 @@ class RewardsScreen extends StatelessWidget {
                         setState(() => module = value ?? module),
                   ),
                   DropdownButtonFormField<String>(
-                    value: age,
+                    initialValue: age,
                     decoration: const InputDecoration(labelText: 'Age group'),
                     items: ageBands
                         .map((item) => DropdownMenuItem(
@@ -2457,7 +2457,7 @@ class RewardsScreen extends StatelessWidget {
                     decoration:
                         const InputDecoration(labelText: 'Module icon / emoji')),
                 DropdownButtonFormField<String>(
-                  value: age,
+                  initialValue: age,
                   decoration:
                       const InputDecoration(labelText: 'Target age group'),
                   items: [

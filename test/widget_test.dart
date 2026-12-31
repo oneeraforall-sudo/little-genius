@@ -151,4 +151,31 @@ void main() {
     expect(find.text('Play story'), findsOneWidget);
     expect(find.textContaining('ages 4-5'), findsWidgets);
   });
+
+  testWidgets('Admin panel requires parent math and the four-digit PIN',
+      (tester) async {
+    final state = await AppState.load();
+    await tester.pumpWidget(LittleGeniusApp(state: state));
+
+    await tester.tap(find.text('Let’s explore!'));
+    await tester.pumpAndSettle();
+    final adminRole = find.text('Admin panel');
+    await tester.ensureVisible(adminRole);
+    await tester.tap(adminRole);
+    await tester.pumpAndSettle();
+
+    expect(find.text('18 + 24 = ?'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '42');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Admin PIN'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '1234');
+    await tester.tap(find.text('Unlock'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Admin · content library'), findsOneWidget);
+    expect(find.text('Shorts'), findsOneWidget);
+    expect(find.text('More Learning'), findsOneWidget);
+  });
 }
