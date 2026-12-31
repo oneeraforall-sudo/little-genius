@@ -327,6 +327,8 @@ class _WelcomeMascot extends StatelessWidget {
 }
 
 class _MascotPainter extends CustomPainter {
+  const _MascotPainter();
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..style = PaintingStyle.fill;
@@ -819,10 +821,10 @@ class ChildSetupScreen extends StatefulWidget {
 class _ChildSetupScreenState extends State<ChildSetupScreen> {
   int step = 0;
   late final name = TextEditingController(text: widget.state.childName);
-  int age = widget.state.childAge.clamp(2, 9).toInt();
-  String avatar = widget.state.avatarId;
-  String language = widget.state.preferredLanguage;
-  String screenTime = widget.state.screenTimeLimit == 'Off'
+  late int age = widget.state.childAge.clamp(2, 9).toInt();
+  late String avatar = widget.state.avatarId;
+  late String language = widget.state.preferredLanguage;
+  late String screenTime = widget.state.screenTimeLimit == 'Off'
       ? '30m'
       : widget.state.screenTimeLimit;
   String pin = '';
@@ -2335,7 +2337,6 @@ class _KidShellState extends State<KidShell> {
           ),
         ),
       );
-  }
 
   Future<void> _exitToRoleSelect() async {
     if (gateOpen) return;
