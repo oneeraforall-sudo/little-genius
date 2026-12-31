@@ -7,14 +7,14 @@ import 'package:flutter/services.dart';
 import 'app_state.dart';
 
 class ForestColors {
-  static const ink = Color(0xFF29394A);
-  static const leaf = Color(0xFF367B59);
-  static const cream = Color(0xFFFFFBF0);
-  static const coral = Color(0xFFFF816B);
-  static const lemon = Color(0xFFFFD75E);
-  static const sky = Color(0xFF8FD9EF);
+  static const ink = Color(0xFF1E293B);
+  static const leaf = Color(0xFF34D399);
+  static const cream = Color(0xFFFFFDF7);
+  static const coral = Color(0xFFFF785A);
+  static const lemon = Color(0xFFFFB800);
+  static const sky = Color(0xFF38BDF8);
   static const lilac = Color(0xFFBBA6F5);
-  static const mint = Color(0xFFB5E5C5);
+  static const mint = Color(0xFF34D399);
   static const peach = Color(0xFFFFD3AF);
 }
 

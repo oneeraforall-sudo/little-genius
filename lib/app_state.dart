@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -129,8 +130,13 @@ class AppState extends ChangeNotifier {
 
   String childName = 'Mia';
   String ageGroup = '4-5';
+  int childAge = 5;
   String avatarId = 'avatar-fox';
   String themeId = 'theme-forest';
+  String parentName = '';
+  String parentEmail = '';
+  String preferredLanguage = 'English + हिन्दी';
+  final Set<String> favoriteInterests = {};
   int coins = 20;
   int totalStars = 0;
   final Set<String> claimedMissions = {};
@@ -144,6 +150,9 @@ class AppState extends ChangeNotifier {
   String adminPin = '1234';
   bool slowVoice = true;
   String screenTimeLimit = 'Off';
+  int _dailyScreenMinutes = 0;
+  String _usageDate = '';
+  Timer? _screenTimeTimer;
 
   static Future<AppState> load() async {
     final preferences = await SharedPreferences.getInstance();
@@ -258,10 +267,30 @@ class AppState extends ChangeNotifier {
   Future<void> setProfile({
     String? name,
     String? age,
+    int? childAge,
     String? avatar,
   }) async {
     if (name != null && name.trim().isNotEmpty) childName = name.trim();
-    if (age != null && ageBands.contains(age)) ageGroup = age;
+    if (age != null && ageBands.contains(age)) {
+      ageGroup = age;
+      if (childAge == null && _ageBandFor(this.childAge) != age) {
+        this.childAge = switch (age) {
+          '2-3' => 3,
+          '3-4' => 4,
+          '4-5' => 5,
+          _ => 6,
+        };
+      }
+    }
+    if (childAge != null && childAge >= 2 && childAge <= 10) {
+      this.childAge = childAge;
+      ageGroup = switch (childAge) {
+        <= 3 => '2-3',
+        4 => '3-4',
+        5 => '4-5',
+        _ => '5-6',
+      };
+    }
     if (avatar != null &&
         (unlockedItems.contains(avatar) || avatar == 'avatar-rabbit')) {
       avatarId = avatar;
@@ -381,10 +410,113 @@ class AppState extends ChangeNotifier {
   }) async {
     if (slowVoice != null) this.slowVoice = slowVoice;
     if (screenTimeLimit != null &&
-        const {'Off', '15m', '30m'}.contains(screenTimeLimit)) {
+        const {'Off', '15m', '30m', '45m', '60m'}.contains(screenTimeLimit)) {
       this.screenTimeLimit = screenTimeLimit;
     }
     await _save();
+  }
+
+  Future<void> saveParentAccount({
+    required String name,
+    required String email,
+  }) async {
+    if (name.trim().isEmpty || !email.trim().contains('@')) {
+      throw ArgumentError('A parent name and valid email are required.');
+    }
+    parentName = name.trim();
+    parentEmail = email.trim().toLowerCase();
+    await _save();
+  }
+
+  Future<void> saveChildSetup({
+    required String name,
+    required int age,
+    required String avatar,
+    required Set<String> interests,
+    required String language,
+    required String screenTimeLimit,
+    required String pin,
+  }) async {
+    if (name.trim().isEmpty || age < 2 || age > 10) {
+      throw ArgumentError('Enter a child name and an age from 2 to 10.');
+    }
+    if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
+      throw ArgumentError.value(pin, 'pin', 'Parent PIN must contain four digits.');
+    }
+    if (!const {'Off', '15m', '30m', '45m', '60m'}.contains(screenTimeLimit)) {
+      throw ArgumentError.value(screenTimeLimit, 'screenTimeLimit');
+    }
+    const avatars = {
+      'avatar-fox',
+      'avatar-rabbit',
+      'avatar-bear',
+      'avatar-owl',
+      'avatar-hero',
+      'avatar-unicorn',
+    };
+    if (!avatars.contains(avatar)) {
+      throw ArgumentError.value(avatar, 'avatar');
+    }
+    childName = name.trim();
+    childAge = age;
+    ageGroup = switch (age) {
+      <= 3 => '2-3',
+      4 => '3-4',
+      5 => '4-5',
+      _ => '5-6',
+    };
+    avatarId = avatar;
+    unlockedItems.add(avatar);
+    favoriteInterests
+      ..clear()
+      ..addAll(interests);
+    preferredLanguage = language;
+    this.screenTimeLimit = screenTimeLimit;
+    adminPin = pin;
+    _dailyScreenMinutes = 0;
+    _usageDate = _dateKey(DateTime.now());
+    await _save();
+  }
+
+  bool parentLoginMatches(String email, String pin) =>
+      parentEmail.isNotEmpty &&
+      parentEmail == email.trim().toLowerCase() &&
+      adminPin == pin;
+
+  int? get remainingMinutes {
+    if (screenTimeLimit == 'Off') return null;
+    final limit = int.parse(screenTimeLimit.replaceFirst('m', ''));
+    final used = _usageDate == _dateKey(DateTime.now()) ? _dailyScreenMinutes : 0;
+    return (limit - used).clamp(0, limit).toInt();
+  }
+
+  void startChildSession() {
+    final today = _dateKey(DateTime.now());
+    if (_usageDate != today) {
+      _usageDate = today;
+      _dailyScreenMinutes = 0;
+      unawaited(_save());
+    }
+    _screenTimeTimer?.cancel();
+    _screenTimeTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (remainingMinutes == 0) {
+        _screenTimeTimer?.cancel();
+        _screenTimeTimer = null;
+        return;
+      }
+      _dailyScreenMinutes++;
+      if (remainingMinutes == 0) {
+        _screenTimeTimer?.cancel();
+        _screenTimeTimer = null;
+      }
+      notifyListeners();
+      unawaited(_save());
+    });
+  }
+
+  void stopChildSession() {
+    _screenTimeTimer?.cancel();
+    _screenTimeTimer = null;
   }
 
   String exportAdminData() => const JsonEncoder.withIndent('  ').convert({
@@ -432,7 +564,8 @@ class AppState extends ChangeNotifier {
     }
     final limit = decoded['screenTimeLimit'];
     if (limit != null &&
-        (limit is! String || !const {'Off', '15m', '30m'}.contains(limit))) {
+        (limit is! String ||
+            !const {'Off', '15m', '30m', '45m', '60m'}.contains(limit))) {
       throw const FormatException('The backup contains an invalid screen-time limit.');
     }
     adminActivities
@@ -463,8 +596,13 @@ class AppState extends ChangeNotifier {
     final data = <String, Object>{
       'childName': childName,
       'ageGroup': ageGroup,
+      'childAge': childAge,
       'avatarId': avatarId,
       'themeId': themeId,
+      'parentName': parentName,
+      'parentEmail': parentEmail,
+      'preferredLanguage': preferredLanguage,
+      'favoriteInterests': favoriteInterests.toList(),
       'coins': coins,
       'totalStars': totalStars,
       'claimedMissions': claimedMissions.toList(),
@@ -478,6 +616,8 @@ class AppState extends ChangeNotifier {
       'adminPin': adminPin,
       'slowVoice': slowVoice,
       'screenTimeLimit': screenTimeLimit,
+      'dailyScreenMinutes': _dailyScreenMinutes,
+      'usageDate': _usageDate,
     };
     final saved = await _preferences.setString(_storageKey, jsonEncode(data));
     if (!saved) throw StateError('Could not save Little Genius progress locally.');
@@ -488,8 +628,16 @@ class AppState extends ChangeNotifier {
     childName = data['childName'] as String? ?? childName;
     final storedAge = data['ageGroup'] as String?;
     if (storedAge != null && ageBands.contains(storedAge)) ageGroup = storedAge;
+    childAge = data['childAge'] as int? ?? childAge;
     avatarId = data['avatarId'] as String? ?? avatarId;
     themeId = data['themeId'] as String? ?? themeId;
+    parentName = data['parentName'] as String? ?? parentName;
+    parentEmail = data['parentEmail'] as String? ?? parentEmail;
+    preferredLanguage =
+        data['preferredLanguage'] as String? ?? preferredLanguage;
+    favoriteInterests.addAll(
+      (data['favoriteInterests'] as List<dynamic>? ?? const []).cast<String>(),
+    );
     coins = data['coins'] as int? ?? coins;
     totalStars = data['totalStars'] as int? ?? totalStars;
     claimedMissions.addAll(
@@ -521,11 +669,21 @@ class AppState extends ChangeNotifier {
     }
     slowVoice = data['slowVoice'] as bool? ?? slowVoice;
     final savedLimit = data['screenTimeLimit'] as String?;
-    if (savedLimit != null && const {'Off', '15m', '30m'}.contains(savedLimit)) {
+    if (savedLimit != null &&
+        const {'Off', '15m', '30m', '45m', '60m'}.contains(savedLimit)) {
       screenTimeLimit = savedLimit;
     }
+    _dailyScreenMinutes = data['dailyScreenMinutes'] as int? ?? 0;
+    _usageDate = data['usageDate'] as String? ?? '';
   }
 
   static String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  static String _ageBandFor(int age) => switch (age) {
+        <= 3 => '2-3',
+        4 => '3-4',
+        5 => '4-5',
+        _ => '5-6',
+      };
 }

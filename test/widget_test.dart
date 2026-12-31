@@ -101,6 +101,33 @@ void main() {
     expect(restored.learningModules.single.title, 'Nature');
   });
 
+  test('child setup persists profile and maps supported ages to content bands',
+      () async {
+    final state = await AppState.load();
+    await state.saveParentAccount(name: 'Alex Parent', email: 'alex@example.com');
+    await state.saveChildSetup(
+      name: 'Sam',
+      age: 8,
+      avatar: 'avatar-bear',
+      interests: {'Science', 'Stories'},
+      language: 'English',
+      screenTimeLimit: '30m',
+      pin: '2580',
+    );
+
+    final restored = await AppState.load();
+    expect(restored.parentName, 'Alex Parent');
+    expect(restored.parentEmail, 'alex@example.com');
+    expect(restored.childName, 'Sam');
+    expect(restored.childAge, 8);
+    expect(restored.ageGroup, '5-6');
+    expect(restored.avatarId, 'avatar-bear');
+    expect(restored.favoriteInterests, {'Science', 'Stories'});
+    expect(restored.preferredLanguage, 'English');
+    expect(restored.screenTimeLimit, '30m');
+    expect(restored.adminPin, '2580');
+  });
+
   test('Admin JSON backup restores content and rejects unsupported versions', () async {
     final source = await AppState.load();
     await source.saveAdminActivity(const AdminActivity(
@@ -129,16 +156,9 @@ void main() {
     await tester.pumpWidget(LittleGeniusApp(state: state));
 
     expect(find.text('Little Genius'), findsOneWidget);
-    await tester.tap(find.text('Let’s explore!'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Child explorer'));
-    await tester.pumpAndSettle();
-
-    final homeList = find.descendant(
-      of: find.byType(ForestHome),
-      matching: find.byType(ListView),
-    );
-    await tester.drag(homeList, const Offset(0, -320));
+    final guestTrial = find.text('Try a Guest Adventure');
+    await tester.ensureVisible(guestTrial);
+    await tester.tap(guestTrial);
     await tester.pumpAndSettle();
 
     final shortsTile = find.byKey(const ValueKey('kids-shorts-tile'));
@@ -152,16 +172,59 @@ void main() {
     expect(find.textContaining('ages 4-5'), findsWidgets);
   });
 
+  testWidgets('parent signup completes the three-step child setup',
+      (tester) async {
+    final state = await AppState.load();
+    await tester.pumpWidget(LittleGeniusApp(state: state));
+
+    final getStarted = find.text('Get Started');
+    await tester.ensureVisible(getStarted);
+    await tester.tap(getStarted);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'Taylor Parent');
+    await tester.enterText(find.byType(TextField).at(1), 'taylor@example.com');
+    await tester.enterText(find.byType(TextField).at(2), 'StrongPass8');
+    final createAccount = find.text('Create Account');
+    await tester.ensureVisible(createAccount);
+    await tester.tap(createAccount);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('8'));
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Make it yours, Mia!'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Set a Parent PIN'), findsOneWidget);
+
+    final consent = find.byType(CheckboxListTile);
+    await tester.ensureVisible(consent);
+    await tester.tap(consent);
+    await tester.tap(find.text('Finish & Start Playing!'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hi, Mia!'), findsOneWidget);
+    expect(state.parentEmail, 'taylor@example.com');
+    expect(state.childAge, 8);
+    expect(state.ageGroup, '5-6');
+    expect(state.adminPin, '1234');
+  });
+
   testWidgets('Admin panel requires parent math and the four-digit PIN',
       (tester) async {
     final state = await AppState.load();
     await tester.pumpWidget(LittleGeniusApp(state: state));
 
-    await tester.tap(find.text('Let’s explore!'));
+    final adminLogin = find.text('Admin Login');
+    await tester.ensureVisible(adminLogin);
+    await tester.tap(adminLogin);
     await tester.pumpAndSettle();
-    final adminRole = find.text('Admin panel');
-    await tester.ensureVisible(adminRole);
-    await tester.tap(adminRole);
+
+    await tester.enterText(find.byType(TextField).at(0), 'admin');
+    await tester.enterText(find.byType(TextField).at(1), '1234');
+    final submit = find.text('Sign In to Admin Portal');
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
     await tester.pumpAndSettle();
 
     expect(find.text('18 + 24 = ?'), findsOneWidget);
@@ -169,11 +232,9 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Admin PIN'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).last, '1234');
-    await tester.tap(find.text('Unlock'));
+    expect(find.text('Admin Console'), findsOneWidget);
+    await tester.tap(find.text('Content'));
     await tester.pumpAndSettle();
-
     expect(find.text('Admin · content library'), findsOneWidget);
     expect(
       find.descendant(

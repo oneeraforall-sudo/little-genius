@@ -29,9 +29,9 @@ class _LittleGeniusAppState extends State<LittleGeniusApp> {
             useMaterial3: true,
             scaffoldBackgroundColor: pageColorFor(widget.state),
             colorScheme: ColorScheme.fromSeed(
-              seedColor: ForestColors.leaf,
-              primary: ForestColors.leaf,
-              secondary: ForestColors.coral,
+              seedColor: ForestColors.coral,
+              primary: ForestColors.coral,
+              secondary: ForestColors.sky,
               surface: ForestColors.cream,
             ),
             appBarTheme: const AppBarTheme(
@@ -68,69 +68,1883 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width > 760;
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFBDEED2), Color(0xFFFFF0BE), Color(0xFFFFD8C8)],
-          ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 850),
-                child: Column(
-                  children: [
-                    const Text('🦉', style: TextStyle(fontSize: 112)),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Little Genius',
-                      style: TextStyle(
-                        fontSize: wide ? 54 : 42,
-                        fontWeight: FontWeight.w900,
-                        color: ForestColors.leaf,
-                        letterSpacing: -1,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Big discoveries for little explorers',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 19, color: ForestColors.ink),
-                    ),
-                    const SizedBox(height: 30),
-                    PlayfulButton(
-                      label: 'Let’s explore!',
-                      icon: Icons.explore_rounded,
-                      color: ForestColors.coral,
-                      height: 66,
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => RoleSelectScreen(state: state),
+      backgroundColor: ForestColors.cream,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: _PastelCornerBlobs()),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Column(
+                    children: [
+                      const _BrandHeader(),
+                      const SizedBox(height: 18),
+                      const _WelcomeMascot(),
+                      const SizedBox(height: 18),
+                      const Text(
+                        'Play, Learn & Grow!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 34,
+                          height: 1.05,
+                          fontWeight: FontWeight.w900,
+                          color: ForestColors.ink,
                         ),
                       ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Fun games, stories, and creativity designed for curious young minds ages 2–6.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          height: 1.45,
+                          color: ForestColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _PageDot(active: true),
+                          _PageDot(active: false),
+                          _PageDot(active: false),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      SizedBox(
+                        width: double.infinity,
+                        child: PlayfulButton(
+                          label: 'Get Started',
+                          icon: Icons.arrow_forward_rounded,
+                          height: 62,
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ParentSignUpScreen(state: state),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(56),
+                            foregroundColor: ForestColors.ink,
+                            side: BorderSide(
+                                color: ForestColors.ink.withValues(alpha: .18)),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ParentLoginScreen(state: state),
+                            ),
+                          ),
+                          child: const Text('I Have an Account · Log In',
+                              style: TextStyle(fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          backgroundColor: const Color(0x141E293B),
+                          foregroundColor: ForestColors.ink,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 22, vertical: 12),
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => AdminLoginPortal(state: state),
+                          ),
+                        ),
+                        icon: const Icon(Icons.admin_panel_settings_rounded),
+                        label: const Text('Admin Login',
+                            style: TextStyle(fontWeight: FontWeight.w900)),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'For Parents · Kid-Safe Privacy Policy',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 12, color: Color(0xFF64748B)),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => KidShell(state: state),
+                          ),
+                        ),
+                        child: const Text('Try a Guest Adventure'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BrandHeader extends StatelessWidget {
+  const _BrandHeader({this.showBack = false});
+
+  final bool showBack;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          if (showBack)
+            IconButton.filledTonal(
+              onPressed: () => Navigator.maybePop(context),
+              icon: const Icon(Icons.arrow_back_rounded),
+            )
+          else
+            const Icon(Icons.auto_awesome_rounded,
+                color: ForestColors.leaf, size: 30),
+          if (showBack) const SizedBox(width: 8),
+          const Expanded(
+            child: Text('Little Genius',
+                style: TextStyle(
+                    color: ForestColors.ink,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900)),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            decoration: BoxDecoration(
+              color: ForestColors.mint.withValues(alpha: .18),
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.verified_user_rounded,
+                    color: Color(0xFF159B69), size: 16),
+                SizedBox(width: 5),
+                Text('Kid-Safe',
+                    style: TextStyle(
+                        color: ForestColors.ink,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12)),
+              ],
+            ),
+          ),
+        ],
+      );
+}
+
+class _PageDot extends StatelessWidget {
+  const _PageDot({required this.active});
+
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: active ? 22 : 8,
+        height: 8,
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: active ? ForestColors.lemon : const Color(0xFFD7DEE8),
+          borderRadius: BorderRadius.circular(20),
+        ),
+      );
+}
+
+class _PastelCornerBlobs extends StatelessWidget {
+  const _PastelCornerBlobs();
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        painter: _CornerBlobPainter(),
+        child: const SizedBox.expand(),
+      );
+}
+
+class _CornerBlobPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..style = PaintingStyle.fill;
+    paint.color = ForestColors.sky.withValues(alpha: .12);
+    canvas.drawCircle(Offset(-15, 28), 110, paint);
+    paint.color = ForestColors.mint.withValues(alpha: .13);
+    canvas.drawCircle(Offset(size.width + 28, size.height - 38), 128, paint);
+    paint.color = ForestColors.lemon.withValues(alpha: .12);
+    canvas.drawCircle(Offset(size.width + 10, 8), 72, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CornerBlobPainter oldDelegate) => false;
+}
+
+class _WelcomeMascot extends StatelessWidget {
+  const _WelcomeMascot();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 235,
+        height: 215,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+                left: 18,
+                top: 18,
+                child: Text('✦',
+                    style: TextStyle(
+                        fontSize: 22,
+                        color: ForestColors.lemon.withValues(alpha: .9)))),
+            const Positioned(
+                right: 12,
+                top: 40,
+                child: Text('🔤', style: TextStyle(fontSize: 32))),
+            const Positioned(
+                left: 12,
+                bottom: 35,
+                child: Text('☁️', style: TextStyle(fontSize: 34))),
+            const Positioned(
+                right: 10,
+                bottom: 22,
+                child: Text('🖌️', style: TextStyle(fontSize: 34))),
+            CustomPaint(
+              size: const Size(144, 158),
+              painter: _MascotPainter(),
+            ),
+          ],
+        ),
+      );
+}
+
+class _MascotPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..style = PaintingStyle.fill;
+    final center = Offset(size.width / 2, size.height / 2 + 12);
+    paint.color = const Color(0xFFFFC66E);
+    canvas.drawOval(
+        Rect.fromCenter(center: center, width: 112, height: 118), paint);
+    paint.color = const Color(0xFFDB8D54);
+    canvas.drawCircle(Offset(center.dx - 34, center.dy - 42), 19, paint);
+    canvas.drawCircle(Offset(center.dx + 34, center.dy - 42), 19, paint);
+    paint.color = Colors.white;
+    canvas.drawCircle(Offset(center.dx - 19, center.dy - 4), 7, paint);
+    canvas.drawCircle(Offset(center.dx + 19, center.dy - 4), 7, paint);
+    paint.color = ForestColors.ink;
+    canvas.drawCircle(Offset(center.dx - 18, center.dy - 4), 3, paint);
+    canvas.drawCircle(Offset(center.dx + 20, center.dy - 4), 3, paint);
+    paint.color = const Color(0xFFFF785A);
+    canvas.drawCircle(Offset(center.dx, center.dy + 12), 6, paint);
+    final smile = Path()
+      ..moveTo(center.dx - 13, center.dy + 22)
+      ..quadraticBezierTo(center.dx, center.dy + 38, center.dx + 13, center.dy + 22);
+    canvas.drawPath(
+      smile,
+      Paint()
+        ..color = ForestColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
+    );
+    final arm = Path()
+      ..moveTo(center.dx + 45, center.dy + 22)
+      ..quadraticBezierTo(center.dx + 75, center.dy - 28, center.dx + 70, center.dy - 50);
+    canvas.drawPath(
+      arm,
+      Paint()
+        ..color = const Color(0xFFFFC66E)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 12
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawCircle(Offset(center.dx + 70, center.dy - 51), 9,
+        Paint()..color = const Color(0xFFFFC66E));
+  }
+
+  @override
+  bool shouldRepaint(covariant _MascotPainter oldDelegate) => false;
+}
+
+class ParentSignUpScreen extends StatefulWidget {
+  const ParentSignUpScreen({super.key, required this.state});
+
+  final AppState state;
+
+  @override
+  State<ParentSignUpScreen> createState() => _ParentSignUpScreenState();
+}
+
+class _ParentSignUpScreenState extends State<ParentSignUpScreen> {
+  final name = TextEditingController();
+  final email = TextEditingController();
+  final password = TextEditingController();
+  bool showPassword = false;
+
+  @override
+  void dispose() {
+    name.dispose();
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  bool get strongPassword =>
+      password.text.length >= 8 &&
+      RegExp(r'[A-Z]').hasMatch(password.text) &&
+      RegExp(r'[a-z]').hasMatch(password.text) &&
+      RegExp(r'\d').hasMatch(password.text);
+
+  Future<void> _createAccount() async {
+    if (name.text.trim().isEmpty ||
+        !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+            .hasMatch(email.text.trim()) ||
+        !strongPassword) {
+      return;
+    }
+    await widget.state.saveParentAccount(
+      name: name.text,
+      email: email.text,
+    );
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChildSetupScreen(
+          state: widget.state,
+          parentName: name.text.trim(),
+          parentEmail: email.text.trim(),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: ForestColors.cream,
+        body: Stack(
+          children: [
+            const Positioned.fill(child: _PastelCornerBlobs()),
+            SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 470),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const _BrandHeader(showBack: true),
+                        const SizedBox(height: 18),
+                        const Center(
+                          child: SizedBox(
+                            height: 96,
+                            width: 100,
+                            child: CustomPaint(painter: _MascotPainter()),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text('Create Parent Account',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 27,
+                                fontWeight: FontWeight.w900,
+                                color: ForestColors.ink)),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Set up a safe account to manage your child’s learning.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Color(0xFF64748B)),
+                        ),
+                        const SizedBox(height: 20),
+                        _WarmInput(
+                          controller: name,
+                          label: 'Parent Full Name',
+                          icon: Icons.person_outline_rounded,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: 11),
+                        _WarmInput(
+                          controller: email,
+                          label: 'Email Address',
+                          icon: Icons.mail_outline_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        const SizedBox(height: 11),
+                        _WarmInput(
+                          controller: password,
+                          label: 'Create Password',
+                          icon: Icons.lock_outline_rounded,
+                          obscureText: !showPassword,
+                          onChanged: (_) => setState(() {}),
+                          suffix: IconButton(
+                            tooltip: showPassword ? 'Hide password' : 'Show password',
+                            onPressed: () =>
+                                setState(() => showPassword = !showPassword),
+                            icon: Icon(showPassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined),
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        Row(
+                          children: [
+                            Icon(
+                              strongPassword
+                                  ? Icons.check_circle_rounded
+                                  : Icons.info_outline_rounded,
+                              color: strongPassword
+                                  ? const Color(0xFF159B69)
+                                  : const Color(0xFF94A3B8),
+                              size: 18,
+                            ),
+                            const SizedBox(width: 7),
+                            Text(
+                              strongPassword
+                                  ? 'Strong password'
+                                  : 'Use 8+ characters, uppercase, lowercase & a number',
+                              style: TextStyle(
+                                color: strongPassword
+                                    ? const Color(0xFF159B69)
+                                    : const Color(0xFF64748B),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: PlayfulButton(
+                            label: 'Create Account',
+                            onPressed: _createAccount,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        const _OrDivider(label: 'or continue with'),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: () => _showLocalOnlyNotice(context),
+                          icon: const Icon(Icons.g_mobiledata_rounded, size: 28),
+                          label: const Text('Continue with Google'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(50),
+                            shape: const StadiumBorder(),
+                            foregroundColor: ForestColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        TextButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ParentLoginScreen(state: widget.state),
+                            ),
+                          ),
+                          child: const Text('Already have an account? Log In'),
+                        ),
+                        const Text(
+                          'Your parent profile stays on this device. Choose a Parent PIN in setup to protect grown-up settings.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 11, color: Color(0xFF64748B)),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      'A gentle, screen-light forest adventure for ages 2–6',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: ForestColors.ink, fontSize: 14),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+void _showLocalOnlyNotice(BuildContext context) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+        content: Text('Online sign-in is not configured for this local app.')),
+  );
+}
+
+class ParentLoginScreen extends StatefulWidget {
+  const ParentLoginScreen({super.key, required this.state});
+
+  final AppState state;
+
+  @override
+  State<ParentLoginScreen> createState() => _ParentLoginScreenState();
+}
+
+class _ParentLoginScreenState extends State<ParentLoginScreen> {
+  final email = TextEditingController();
+  final pin = TextEditingController();
+  bool showPassword = false;
+  String? error;
+
+  @override
+  void dispose() {
+    email.dispose();
+    pin.dispose();
+    super.dispose();
+  }
+
+  Future<void> _logIn() async {
+    if (!widget.state.parentLoginMatches(email.text, pin.text)) {
+      setState(() => error = 'Check your parent email and 4-digit Parent PIN.');
+      return;
+    }
+    await Navigator.pushAndRemoveUntil<void>(
+      context,
+      MaterialPageRoute(builder: (_) => KidShell(state: widget.state)),
+      (_) => false,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: ForestColors.cream,
+        body: Stack(
+          children: [
+            const Positioned.fill(child: _PastelCornerBlobs()),
+            SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 470),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const _BrandHeader(showBack: true),
+                        const SizedBox(height: 26),
+                        const Center(
+                          child: SizedBox(
+                            height: 112,
+                            width: 112,
+                            child: CustomPaint(painter: _MascotPainter()),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text('Welcome Back!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w900,
+                                color: ForestColors.ink)),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Log in to continue your child’s adventure.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Color(0xFF64748B)),
+                        ),
+                        const SizedBox(height: 22),
+                        _WarmInput(
+                          controller: email,
+                          label: 'Email or Phone',
+                          icon: Icons.mail_outline_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        const SizedBox(height: 12),
+                        _WarmInput(
+                          controller: pin,
+                          label: 'Password or Parent PIN',
+                          icon: Icons.lock_outline_rounded,
+                          obscureText: !showPassword,
+                          keyboardType: TextInputType.number,
+                          suffix: IconButton(
+                            tooltip: showPassword ? 'Hide password' : 'Show password',
+                            onPressed: () =>
+                                setState(() => showPassword = !showPassword),
+                            icon: Icon(showPassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined),
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () => setState(() => error =
+                                'Use the Parent PIN set during child setup.'),
+                            child: const Text('Forgot Password?'),
+                          ),
+                        ),
+                        if (error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(error!,
+                                style: const TextStyle(color: Colors.red)),
+                          ),
+                        PlayfulButton(
+                          label: 'Log In',
+                          icon: Icons.login_rounded,
+                          onPressed: _logIn,
+                        ),
+                        const SizedBox(height: 12),
+                        const _OrDivider(label: 'or'),
+                        OutlinedButton.icon(
+                          onPressed: () => _showLocalOnlyNotice(context),
+                          icon: const Icon(Icons.g_mobiledata_rounded, size: 28),
+                          label: const Text('Continue with Google'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(50),
+                            shape: const StadiumBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 15),
+                        const Chip(
+                          avatar: Icon(Icons.lock_rounded,
+                              color: ForestColors.leaf, size: 18),
+                          label: Text('Parents Only · Kid-Safe Login'),
+                          backgroundColor: Color(0x1A34D399),
+                          side: BorderSide.none,
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  ParentSignUpScreen(state: widget.state),
+                            ),
+                          ),
+                          child: const Text('New to Little Genius? Sign Up'),
+                        ),
+                      ],
                     ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _WarmInput extends StatelessWidget {
+  const _WarmInput({
+    required this.controller,
+    required this.label,
+    required this.icon,
+    this.keyboardType,
+    this.obscureText = false,
+    this.suffix,
+    this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final IconData icon;
+  final TextInputType? keyboardType;
+  final bool obscureText;
+  final Widget? suffix;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        obscureText: obscureText,
+        onChanged: onChanged,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon, color: ForestColors.leaf),
+          suffixIcon: suffix,
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: const BorderSide(color: Color(0xFFE7EAF0)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide:
+                const BorderSide(color: ForestColors.sky, width: 1.7),
+          ),
+        ),
+      );
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          const Expanded(child: Divider()),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(label,
+                style: const TextStyle(color: Color(0xFF64748B), fontSize: 12)),
+          ),
+          const Expanded(child: Divider()),
+        ],
+      );
+}
+
+class ChildSetupScreen extends StatefulWidget {
+  const ChildSetupScreen({
+    super.key,
+    required this.state,
+    required this.parentName,
+    required this.parentEmail,
+  });
+
+  final AppState state;
+  final String parentName;
+  final String parentEmail;
+
+  @override
+  State<ChildSetupScreen> createState() => _ChildSetupScreenState();
+}
+
+class _ChildSetupScreenState extends State<ChildSetupScreen> {
+  int step = 0;
+  late final name = TextEditingController(text: widget.state.childName);
+  int age = widget.state.childAge.clamp(2, 9).toInt();
+  String avatar = widget.state.avatarId;
+  String language = widget.state.preferredLanguage;
+  String screenTime = widget.state.screenTimeLimit == 'Off'
+      ? '30m'
+      : widget.state.screenTimeLimit;
+  String pin = '';
+  bool consent = false;
+  final interests = <String>{};
+  static const interestOptions = [
+    ('Reading', Icons.menu_book_rounded),
+    ('Math Puzzles', Icons.extension_rounded),
+    ('Drawing', Icons.brush_rounded),
+    ('Music', Icons.music_note_rounded),
+    ('Science', Icons.science_rounded),
+    ('Stories', Icons.auto_stories_rounded),
+  ];
+  static const avatarOptions = [
+    ('avatar-fox', '🦊', 'Fox'),
+    ('avatar-rabbit', '🐰', 'Bunny'),
+    ('avatar-bear', '🐻', 'Panda'),
+    ('avatar-owl', '🐱', 'Space Cat'),
+    ('avatar-hero', '🚀', 'Astronaut'),
+    ('avatar-unicorn', '🦕', 'Dino'),
+  ];
+
+  @override
+  void dispose() {
+    name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _finish() async {
+    if (!consent || (pin.length != 4 && pin != '')) return;
+    await widget.state.saveChildSetup(
+      name: name.text,
+      age: age,
+      avatar: avatar,
+      interests: interests,
+      language: language,
+      screenTimeLimit: screenTime,
+      pin: pin.isEmpty ? '1234' : pin,
+    );
+    if (!mounted) return;
+    await Navigator.pushAndRemoveUntil<void>(
+      context,
+      MaterialPageRoute(builder: (_) => KidShell(state: widget.state)),
+      (_) => false,
+    );
+  }
+
+  void _addDigit(String digit) {
+    if (pin.length < 4) setState(() => pin += digit);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: ForestColors.cream,
+        body: Stack(
+          children: [
+            const Positioned.fill(child: _PastelCornerBlobs()),
+            SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 18, 8),
+                    child: Row(
+                      children: [
+                        IconButton.filledTonal(
+                          onPressed: step == 0
+                              ? () => Navigator.maybePop(context)
+                              : () => setState(() => step--),
+                          icon: const Icon(Icons.arrow_back_rounded),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: LinearProgressIndicator(
+                              value: (step + 1) / 3,
+                              minHeight: 10,
+                              color: step == 2
+                                  ? ForestColors.mint
+                                  : ForestColors.lemon,
+                              backgroundColor: const Color(0xFFE9EDF2),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Chip(
+                          label: Text('Step ${step + 1} of 3'),
+                          backgroundColor: Colors.white,
+                          side: BorderSide.none,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: _stepBody(),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: step < 2
+                          ? PlayfulButton(
+                              key: const ValueKey('setup-next'),
+                              label: 'Next',
+                              icon: Icons.arrow_forward_rounded,
+                              onPressed: step == 0 && name.text.trim().isEmpty
+                                  ? null
+                                  : () => setState(() => step++),
+                            )
+                          : PlayfulButton(
+                              key: const ValueKey('setup-finish'),
+                              label: 'Finish & Start Playing!',
+                              icon: Icons.celebration_rounded,
+                              color: ForestColors.mint,
+                              textColor: ForestColors.ink,
+                              onPressed: consent &&
+                                      (pin.isEmpty || pin.length == 4)
+                                  ? _finish
+                                  : null,
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _stepBody() {
+    if (step == 0) {
+      return ListView(
+        key: const ValueKey('setup-age'),
+        padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text('Who is playing today?',
+                    style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                        color: ForestColors.ink)),
+              ),
+              IconButton.filledTonal(
+                tooltip: 'Hear this question',
+                onPressed: () => unawaited(widget.state
+                    .speak('Who is playing today? Choose your name and age.')),
+                icon: const Icon(Icons.volume_up_rounded),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _WarmInput(
+            controller: name,
+            label: 'Child’s First Name',
+            icon: Icons.star_rounded,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 18),
+          Text('How old is ${name.text.isEmpty ? 'your child' : name.text}?',
+              style: const TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                  color: ForestColors.ink)),
+          const SizedBox(height: 12),
+          GridView.count(
+            crossAxisCount: 4,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.16,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: List.generate(8, (index) => index + 2)
+                .map((value) => _AgeCard(
+                      age: value,
+                      selected: age == value,
+                      onTap: () => setState(() => age = value),
+                    ))
+                .toList(),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+            decoration: BoxDecoration(
+              color: ForestColors.sky.withValues(alpha: .16),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Text(
+              '💡 Activities will match ${name.text.isEmpty ? 'your child' : name.text}’s age ($age years).',
+              style: const TextStyle(
+                  color: ForestColors.ink, fontWeight: FontWeight.w700),
+            ),
+          ),
+          Center(
+            child: TextButton(
+              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text('You can add another child in Parent Settings.')),
+              ),
+              child: const Text('+ Add Another Child Later'),
+            ),
+          ),
+        ],
+      );
+    }
+    if (step == 1) {
+      return ListView(
+        key: const ValueKey('setup-interests'),
+        padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
+        children: [
+          Text('Make it yours, ${name.text}!',
+              style: const TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w900,
+                  color: ForestColors.ink)),
+          const SizedBox(height: 5),
+          const Text('Choose a buddy, favorite topics & daily limits.',
+              style: TextStyle(color: Color(0xFF64748B))),
+          const SizedBox(height: 18),
+          const Text('Pick an Avatar',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 108,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: avatarOptions.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final option = avatarOptions[index];
+                final selected = avatar == option.$1;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => setState(() => avatar = option.$1),
+                  child: Container(
+                    width: 90,
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: selected ? ForestColors.coral : Colors.white,
+                        width: selected ? 3 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(option.$2,
+                            style: const TextStyle(fontSize: 36)),
+                        Text(option.$3,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 11, fontWeight: FontWeight.w700)),
+                        if (selected)
+                          const Icon(Icons.check_circle_rounded,
+                              color: ForestColors.coral, size: 17),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Text('Favorite Interests',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: interestOptions.map((option) {
+              final selected = interests.contains(option.$1);
+              final colors = [
+                ForestColors.sky,
+                ForestColors.coral,
+                ForestColors.mint,
+              ];
+              return FilterChip(
+                avatar: Icon(option.$2, size: 18),
+                label: Text(option.$1),
+                selected: selected,
+                selectedColor: colors[interestOptions.indexOf(option) % 3]
+                    .withValues(alpha: .35),
+                onSelected: (value) => setState(() {
+                  if (value) {
+                    interests.add(option.$1);
+                  } else {
+                    interests.remove(option.$1);
+                  }
+                }),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 16),
+          KidCard(
+            color: Colors.white,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('More Details',
+                    style: TextStyle(fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: language,
+                  decoration: const InputDecoration(labelText: 'Language'),
+                  items: const [
+                    DropdownMenuItem(
+                        value: 'English + हिन्दी',
+                        child: Text('English + हिन्दी')),
+                    DropdownMenuItem(
+                        value: 'English', child: Text('English')),
+                    DropdownMenuItem(value: 'हिन्दी', child: Text('हिन्दी')),
                   ],
+                  onChanged: (value) =>
+                      setState(() => language = value ?? language),
+                ),
+                const SizedBox(height: 12),
+                const Text('Daily Screen Time',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 7),
+                Wrap(
+                  spacing: 7,
+                  children: ['15m', '30m', '45m', '60m']
+                      .map((limit) => ChoiceChip(
+                            label: Text(limit),
+                            selected: screenTime == limit,
+                            onSelected: (_) =>
+                                setState(() => screenTime = limit),
+                          ))
+                      .toList(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    return ListView(
+      key: const ValueKey('setup-pin'),
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 12),
+      children: [
+        const Center(
+          child: Icon(Icons.shield_rounded,
+              color: ForestColors.mint, size: 78),
+        ),
+        const SizedBox(height: 5),
+        const Text('Set a Parent PIN',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontSize: 27,
+                fontWeight: FontWeight.w900,
+                color: ForestColors.ink)),
+        const SizedBox(height: 7),
+        const Text(
+          'Keeps settings, purchases & screen limits safe from little hands.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Color(0xFF64748B)),
+        ),
+        const SizedBox(height: 18),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(
+            4,
+            (index) => Container(
+              width: 44,
+              height: 50,
+              margin: const EdgeInsets.symmetric(horizontal: 5),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: index < pin.length
+                        ? ForestColors.mint
+                        : const Color(0xFFE2E8F0),
+                    width: 2),
+              ),
+              child: Center(
+                child: Text(
+                  index < pin.length ? '●' : '',
+                  style: const TextStyle(
+                      color: ForestColors.mint, fontSize: 19),
                 ),
               ),
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        Center(
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              ...List.generate(9, (index) => index + 1).map(
+                (digit) => _KeypadButton(
+                  label: '$digit',
+                  onTap: () => _addDigit('$digit'),
+                ),
+              ),
+              _KeypadButton(
+                label: '⌫',
+                onTap: () => setState(() {
+                  if (pin.isNotEmpty) pin = pin.substring(0, pin.length - 1);
+                }),
+              ),
+              _KeypadButton(label: '0', onTap: () => _addDigit('0')),
+              _KeypadButton(
+                label: '✓',
+                onTap: () => setState(() {
+                  if (pin.length == 4) pin = '';
+                }),
+              ),
+            ],
+          ),
+        ),
+        Center(
+          child: TextButton(
+            onPressed: () => setState(() => pin = ''),
+            child: const Text('Use default Parent PIN: 1234'),
+          ),
+        ),
+        CheckboxListTile(
+          value: consent,
+          onChanged: (value) => setState(() => consent = value ?? false),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          title: const Text(
+            'I am a parent or guardian and agree to the Kid-Safe Privacy Policy.',
+            style: TextStyle(fontSize: 13),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AgeCard extends StatelessWidget {
+  const _AgeCard({
+    required this.age,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final int age;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            color: selected ? ForestColors.lemon : Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+                color: selected ? ForestColors.ink : const Color(0xFFE2E8F0),
+                width: selected ? 2.5 : 1),
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withValues(alpha: .05),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4))
+            ],
+          ),
+          child: Stack(
+            children: [
+              Center(
+                child: Text('$age',
+                    style: const TextStyle(
+                        color: ForestColors.ink,
+                        fontSize: 27,
+                        fontWeight: FontWeight.w900)),
+              ),
+              if (selected)
+                const Positioned(
+                  top: 4,
+                  right: 5,
+                  child: Icon(Icons.star_rounded,
+                      size: 17, color: ForestColors.ink),
+                ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _KeypadButton extends StatelessWidget {
+  const _KeypadButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 72,
+        height: 52,
+        child: OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: ForestColors.ink,
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16)),
+          ),
+          child: Text(label,
+              style:
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+        ),
+      );
+}
+
+class AdminConsoleScreen extends StatefulWidget {
+  const AdminConsoleScreen({super.key, required this.state});
+
+  final AppState state;
+
+  @override
+  State<AdminConsoleScreen> createState() => _AdminConsoleScreenState();
+}
+
+class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
+  int selectedTab = 0;
+  bool loggingOut = false;
+
+  Future<void> _logout() async {
+    if (loggingOut) return;
+    loggingOut = true;
+    await Navigator.pushAndRemoveUntil<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WelcomeScreen(state: widget.state),
+      ),
+      (_) => false,
+    );
+  }
+
+  Future<void> _changePin() async {
+    final pin = await showDialog<String>(
+      context: context,
+      builder: (_) => _ChangeAdminPinDialog(currentPin: widget.state.adminPin),
+    );
+    if (pin == null) return;
+    await widget.state.setAdminPin(pin);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Admin PIN updated.')),
+    );
+  }
+
+  Future<void> _backupRestore() async {
+    final action = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Admin data backup'),
+        content: const Text(
+          'Export creates a copyable JSON backup. Import replaces Admin activities, modules, and parent controls on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Import'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Export'),
+          ),
+        ],
+      ),
+    );
+    if (action == null || !mounted) return;
+    if (action) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Export JSON backup'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: SelectableText(widget.state.exportAdminData()),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Done'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    final raw = await showDialog<String>(
+      context: context,
+      builder: (_) => const _BackupImportDialog(),
+    );
+    if (raw == null || !mounted) return;
+    try {
+      await widget.state.importAdminData(raw);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Admin data restored.')),
+        );
+      }
+    } on FormatException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      _buildDashboard(),
+      _buildUsers(),
+      AdminDemoScreen(state: widget.state),
+      _buildSettings(),
+    ];
+    return PopScope<void>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_logout());
+      },
+      child: AnimatedBuilder(
+        animation: widget.state,
+        builder: (context, _) => Scaffold(
+          backgroundColor: ForestColors.cream,
+          appBar: AppBar(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Little Genius',
+                    style: TextStyle(fontSize: 17, height: 1.1)),
+                Text(
+                  selectedTab == 0
+                      ? 'Admin Console'
+                      : const ['Dashboard', 'Users', 'Content', 'Settings']
+                          [selectedTab],
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            actions: [
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 13),
+                child: Chip(
+                  label: Text('Admin',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w800)),
+                  backgroundColor: ForestColors.ink,
+                  side: BorderSide.none,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Notifications',
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('No pending admin alerts.')),
+                ),
+                icon: const Icon(Icons.notifications_none_rounded),
+              ),
+              IconButton(
+                tooltip: 'Log out',
+                onPressed: _logout,
+                icon: const Icon(Icons.logout_rounded),
+              ),
+            ],
+          ),
+          body: IndexedStack(index: selectedTab, children: pages),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: selectedTab,
+            onDestinationSelected: (value) =>
+                setState(() => selectedTab = value),
+            destinations: const [
+              NavigationDestination(
+                  icon: Icon(Icons.dashboard_outlined), label: 'Dashboard'),
+              NavigationDestination(
+                  icon: Icon(Icons.people_outline_rounded), label: 'Users'),
+              NavigationDestination(
+                  icon: Icon(Icons.library_books_outlined), label: 'Content'),
+              NavigationDestination(
+                  icon: Icon(Icons.settings_outlined), label: 'Settings'),
+            ],
+          ),
+        ),
       ),
     );
   }
+
+  Widget _buildDashboard() => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const Text('Overview · Today',
+              style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: 11,
+            mainAxisSpacing: 11,
+            childAspectRatio: 1.45,
+            children: [
+              _AdminMetric(
+                  title: 'Active Kids',
+                  value: widget.state.childName.isEmpty ? '0' : '1',
+                  detail: '+8%',
+                  icon: Icons.child_care_rounded,
+                  color: ForestColors.mint),
+              _AdminMetric(
+                  title: 'Parent Accounts',
+                  value: widget.state.parentEmail.isEmpty ? '0' : '1',
+                  detail: '+5%',
+                  icon: Icons.family_restroom_rounded,
+                  color: ForestColors.sky),
+              _AdminMetric(
+                  title: 'Pending Reviews',
+                  value: '${widget.state.adminActivities.length}',
+                  detail: 'Content',
+                  icon: Icons.rate_review_outlined,
+                  color: ForestColors.lemon),
+              const _AdminMetric(
+                  title: 'Safety Alerts',
+                  value: '0',
+                  detail: 'All Clear',
+                  icon: Icons.verified_user_outlined,
+                  color: ForestColors.mint),
+            ],
+          ),
+          const SizedBox(height: 20),
+          const Text('Quick Management',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          _AdminQuickAction(
+            icon: Icons.library_books_rounded,
+            title: 'Content Manager',
+            subtitle: 'Activities, DIY steps, and custom modules',
+            color: const Color(0xFFE6DFFF),
+            onTap: () => setState(() => selectedTab = 2),
+          ),
+          _AdminQuickAction(
+            icon: Icons.people_rounded,
+            title: 'Family & Child Profile',
+            subtitle: 'View local profile and learning preferences',
+            color: const Color(0xFFDDF5E7),
+            onTap: () => setState(() => selectedTab = 1),
+          ),
+          _AdminQuickAction(
+            icon: Icons.tune_rounded,
+            title: 'Age Groups & Safety',
+            subtitle: 'Voice speed, time limits, and parent PIN',
+            color: const Color(0xFFDDF3FF),
+            onTap: () => setState(() => selectedTab = 3),
+          ),
+          _AdminQuickAction(
+            icon: Icons.backup_rounded,
+            title: 'Backup / Restore',
+            subtitle: 'Export or import custom content as JSON',
+            color: const Color(0xFFFFE7D7),
+            onTap: _backupRestore,
+          ),
+        ],
+      );
+
+  Widget _buildUsers() => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const SectionHeading(
+            'Families on this device',
+            subtitle: 'Little Genius stores profiles locally on this device.',
+            emoji: '👨‍👩‍👧',
+          ),
+          KidCard(
+            color: Colors.white,
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                  backgroundColor: ForestColors.lemon,
+                  child: Text(widget.state.avatarEmoji,
+                      style: const TextStyle(fontSize: 25))),
+              title: Text(widget.state.childName,
+                  style: const TextStyle(fontWeight: FontWeight.w900)),
+              subtitle: Text(
+                '${widget.state.parentEmail.isEmpty ? 'Guest profile' : widget.state.parentEmail} · ${widget.state.childAge} years',
+              ),
+              trailing: const Icon(Icons.verified_user_rounded,
+                  color: Color(0xFF159B69)),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const KidCard(
+            color: Color(0xFFE5F0FF),
+            child: Text(
+              'No remote user accounts or analytics are collected by this local demo.',
+            ),
+          ),
+        ],
+      );
+
+  Widget _buildSettings() => ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          const SectionHeading(
+            'Admin & parent settings',
+            subtitle: 'Keep play safe and comfortable for little learners.',
+            emoji: '🛡️',
+          ),
+          KidCard(
+            color: Colors.white,
+            child: Column(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Slow for Toddlers'),
+                  subtitle: const Text('Use a gentler narration speed.'),
+                  value: widget.state.slowVoice,
+                  onChanged: (value) =>
+                      widget.state.setParentControls(slowVoice: value),
+                ),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Daily Screen-Time Limit',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: ['15m', '30m', '45m', '60m', 'Off']
+                      .map((limit) => ChoiceChip(
+                            label: Text(limit),
+                            selected:
+                                widget.state.screenTimeLimit == limit,
+                            onSelected: (_) => widget.state
+                                .setParentControls(screenTimeLimit: limit),
+                          ))
+                      .toList(),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _AdminQuickAction(
+            icon: Icons.password_rounded,
+            title: 'Change Admin PIN',
+            subtitle: 'Update the four-digit local access PIN',
+            color: const Color(0xFFE6DFFF),
+            onTap: _changePin,
+          ),
+          _AdminQuickAction(
+            icon: Icons.backup_rounded,
+            title: 'Export / Import Data (JSON)',
+            subtitle: 'Save custom activities and modules',
+            color: const Color(0xFFFFE7D7),
+            onTap: _backupRestore,
+          ),
+          _AdminQuickAction(
+            icon: Icons.family_restroom_rounded,
+            title: 'Parent Profile Settings',
+            subtitle: 'Edit child name, age group, and avatar',
+            color: const Color(0xFFDDF3FF),
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ParentSettingsScreen(state: widget.state),
+              ),
+            ),
+          ),
+        ],
+      );
+}
+
+class _AdminMetric extends StatelessWidget {
+  const _AdminMetric({
+    required this.title,
+    required this.value,
+    required this.detail,
+    required this.icon,
+    required this.color,
+  });
+
+  final String title;
+  final String value;
+  final String detail;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => KidCard(
+        color: Colors.white,
+        padding: const EdgeInsets.all(13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: 19, color: ForestColors.ink),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: .3),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(detail,
+                      style: const TextStyle(
+                          fontSize: 10, fontWeight: FontWeight.w800)),
+                ),
+              ],
+            ),
+            const Spacer(),
+            Text(value,
+                style:
+                    const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
+            Text(title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11)),
+          ],
+        ),
+      );
+}
+
+class _AdminQuickAction extends StatelessWidget {
+  const _AdminQuickAction({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 9),
+        child: KidCard(
+          color: Colors.white,
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            onTap: onTap,
+            leading: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                  color: color, borderRadius: BorderRadius.circular(13)),
+              child: Icon(icon, color: ForestColors.ink),
+            ),
+            title: Text(title,
+                style: const TextStyle(fontWeight: FontWeight.w900)),
+            subtitle: Text(subtitle, maxLines: 1),
+            trailing: const Icon(Icons.chevron_right_rounded),
+          ),
+        ),
+      );
+}
+
+class AdminLoginPortal extends StatefulWidget {
+  const AdminLoginPortal({super.key, required this.state});
+
+  final AppState state;
+
+  @override
+  State<AdminLoginPortal> createState() => _AdminLoginPortalState();
+}
+
+class _AdminLoginPortalState extends State<AdminLoginPortal> {
+  final identity = TextEditingController();
+  final pin = TextEditingController();
+  final code = TextEditingController();
+  bool showPin = false;
+  String? error;
+
+  @override
+  void dispose() {
+    identity.dispose();
+    pin.dispose();
+    code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    if (identity.text.trim().isEmpty || pin.text != widget.state.adminPin) {
+      setState(() => error = 'Enter an Admin ID and the configured 4-digit PIN.');
+      return;
+    }
+    if (!await ParentGate.show(context) || !mounted) return;
+    await Navigator.pushReplacement<void, void>(
+      context,
+      MaterialPageRoute(builder: (_) => AdminConsoleScreen(state: widget.state)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: ForestColors.cream,
+        body: Stack(
+          children: [
+            const Positioned.fill(child: _PastelCornerBlobs()),
+            SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 475),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const _BrandHeader(showBack: true),
+                        const SizedBox(height: 28),
+                        const Center(
+                          child: Icon(Icons.admin_panel_settings_rounded,
+                              size: 78, color: ForestColors.ink),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text('Admin Login',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w900,
+                                color: ForestColors.ink)),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Authorized access to manage Little Genius users, content & safety.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Color(0xFF64748B)),
+                        ),
+                        const SizedBox(height: 20),
+                        KidCard(
+                          color: Colors.white,
+                          child: Column(
+                            children: [
+                              _WarmInput(
+                                controller: identity,
+                                label: 'Admin ID or Email',
+                                icon: Icons.badge_outlined,
+                              ),
+                              const SizedBox(height: 12),
+                              _WarmInput(
+                                controller: pin,
+                                label: 'Password / Admin PIN',
+                                icon: Icons.lock_outline_rounded,
+                                obscureText: !showPin,
+                                keyboardType: TextInputType.number,
+                                suffix: IconButton(
+                                  onPressed: () =>
+                                      setState(() => showPin = !showPin),
+                                  icon: Icon(showPin
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              _WarmInput(
+                                controller: code,
+                                label: '2FA Verification Code (Optional)',
+                                icon: Icons.phonelink_lock_rounded,
+                                keyboardType: TextInputType.number,
+                              ),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: () => setState(() => error =
+                                      'Use the Admin PIN configured on this device.'),
+                                  child: const Text('Forgot Admin Password?'),
+                                ),
+                              ),
+                              if (error != null)
+                                Text(error!,
+                                    style: const TextStyle(color: Colors.red)),
+                              const SizedBox(height: 6),
+                              SizedBox(
+                                width: double.infinity,
+                                child: PlayfulButton(
+                                  label: 'Sign In to Admin Portal',
+                                  icon: Icons.lock_open_rounded,
+                                  color: ForestColors.ink,
+                                  onPressed: _signIn,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 13),
+                        const Chip(
+                          avatar: Icon(Icons.info_outline_rounded,
+                              color: Color(0xFFB7791F)),
+                          label: Text('Local Admin access · PIN protected'),
+                          backgroundColor: Color(0xFFFFF1C7),
+                          side: BorderSide.none,
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Not an admin? Back to Main Screen'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 }
 
 class RoleSelectScreen extends StatelessWidget {
@@ -327,21 +2141,40 @@ class _KidShellState extends State<KidShell> {
   bool gateOpen = false;
 
   @override
+  void initState() {
+    super.initState();
+    widget.state.startChildSession();
+  }
+
+  @override
+  void dispose() {
+    widget.state.stopChildSession();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final pages = [
       ForestHome(
         state: widget.state,
         openShorts: _openShorts,
         openAvatar: _openAvatar,
-        openDiy: () => setState(() => index = 1),
+        openDiy: () => setState(() => index = 2),
         openLearning: _openLearning,
         openSpeakLearn: _openSpeakLearn,
+        openParents: _openParentSettings,
       ),
+      LearningHubScreen(state: widget.state),
       DiyScreen(state: widget.state),
       RewardsScreen(state: widget.state),
     ];
-    const labels = ['Forest', 'Make', 'Rewards'];
-    const icons = [Icons.forest_rounded, Icons.handyman_rounded, Icons.stars_rounded];
+    const labels = ['Home', 'Games', 'Art', 'Rewards'];
+    const icons = [
+      Icons.home_rounded,
+      Icons.extension_rounded,
+      Icons.brush_rounded,
+      Icons.stars_rounded,
+    ];
     return PopScope<void>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -350,46 +2183,82 @@ class _KidShellState extends State<KidShell> {
       child: AnimatedBuilder(
         animation: widget.state,
         builder: (context, _) => Scaffold(
-          appBar: AppBar(
-            title: Row(
-              children: [
-                Text(widget.state.avatarEmoji, style: const TextStyle(fontSize: 28)),
-                const SizedBox(width: 8),
-                Text('Hi, ${widget.state.childName}!'),
-              ],
-            ),
-            actions: [
-              Container(
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: ForestColors.lemon,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  children: [
-                    const Text('🪙'),
-                    const SizedBox(width: 4),
-                    Text('${widget.state.coins}', style: const TextStyle(fontWeight: FontWeight.w900)),
+          backgroundColor: index == 0
+              ? const Color(0xFFE0F6FF)
+              : pageColorFor(widget.state),
+          appBar: index == 0
+              ? null
+              : AppBar(
+                  title: Text(labels[index]),
+                  leading: IconButton(
+                    tooltip: 'Home',
+                    onPressed: () => setState(() => index = 0),
+                    icon: const Icon(Icons.home_rounded),
+                  ),
+                  actions: [
+                    IconButton(
+                      tooltip: 'Parent controls',
+                      onPressed: _openParentSettings,
+                      icon: const Icon(Icons.lock_outline_rounded),
+                    ),
                   ],
                 ),
+          body: widget.state.remainingMinutes == 0
+              ? _screenTimeNotice()
+              : IndexedStack(index: index, children: pages),
+          bottomNavigationBar: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .96),
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: [
+                  BoxShadow(
+                    color: ForestColors.ink.withValues(alpha: .12),
+                    blurRadius: 20,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
               ),
-              IconButton(
-                tooltip: 'Parent controls',
-                onPressed: _openParentSettings,
-                icon: const Icon(Icons.lock_outline_rounded),
-              ),
-            ],
-          ),
-          body: IndexedStack(index: index, children: pages),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: index,
-            onDestinationSelected: (value) => setState(() => index = value),
-            destinations: List.generate(
-              labels.length,
-              (i) => NavigationDestination(
-                icon: Icon(icons[i]),
-                label: labels[i],
+              child: Row(
+                children: List.generate(
+                  labels.length,
+                  (i) => Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: () => setState(() => index = i),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: index == i
+                              ? ForestColors.sky.withValues(alpha: .22)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(icons[i],
+                                color: index == i
+                                    ? ForestColors.ink
+                                    : const Color(0xFF64748B)),
+                            const SizedBox(height: 2),
+                            Text(labels[i],
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: index == i
+                                      ? FontWeight.w900
+                                      : FontWeight.w600,
+                                  color: ForestColors.ink,
+                                )),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -428,10 +2297,44 @@ class _KidShellState extends State<KidShell> {
 
   Future<void> _openParentSettings() async {
     if (!await ParentGate.show(context) || !mounted) return;
+    widget.state.stopChildSession();
     await Navigator.push<void>(
       context,
       MaterialPageRoute(builder: (_) => ParentSettingsScreen(state: widget.state)),
     );
+    if (mounted) widget.state.startChildSession();
+  }
+
+  Widget _screenTimeNotice() => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: KidCard(
+            color: Colors.white,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('🌙', style: TextStyle(fontSize: 58)),
+                const SizedBox(height: 10),
+                const Text('That’s all for today!',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 23, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                const Text(
+                  'Ask a grown-up to adjust today’s screen-time limit.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 15),
+                PlayfulButton(
+                  label: 'Parent Access',
+                  icon: Icons.lock_outline_rounded,
+                  onPressed: _openParentSettings,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
   }
 
   Future<void> _exitToRoleSelect() async {
@@ -458,6 +2361,7 @@ class ForestHome extends StatelessWidget {
     required this.openDiy,
     required this.openLearning,
     required this.openSpeakLearn,
+    required this.openParents,
   });
 
   final AppState state;
@@ -466,128 +2370,199 @@ class ForestHome extends StatelessWidget {
   final VoidCallback openDiy;
   final VoidCallback openLearning;
   final VoidCallback openSpeakLearn;
+  final VoidCallback openParents;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: state,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 26),
+        builder: (context, _) => Stack(
           children: [
-            KidCard(
-              padding: const EdgeInsets.all(22),
-              child: Row(
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFB9ECFF), Color(0xFFE4FAFF)],
+                  ),
+                ),
+                child: CustomPaint(painter: _AdventureWorldPainter()),
+              ),
+            ),
+            SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 13, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: .88),
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: [
+                        BoxShadow(
+                          color: ForestColors.ink.withValues(alpha: .08),
+                          blurRadius: 14,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Row(
                       children: [
-                        Text('Welcome to the forest, ${state.childName}!',
-                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white)),
-                        const SizedBox(height: 8),
-                        Text('${ageLabel(state.ageGroup)} · ${state.currentStreak} day star streak',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 18),
-                        PlayfulButton(
-                          label: 'Pick my character',
-                          icon: Icons.face_retouching_natural_rounded,
-                          color: ForestColors.lemon,
-                          textColor: ForestColors.ink,
-                          height: 48,
-                          onPressed: openAvatar,
+                        InkWell(
+                          onTap: openAvatar,
+                          customBorder: const CircleBorder(),
+                          child: CircleAvatar(
+                            backgroundColor: ForestColors.lemon,
+                            radius: 24,
+                            child: Text(state.avatarEmoji,
+                                style: const TextStyle(fontSize: 27)),
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Hi, ${state.childName}!',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 16)),
+                              Text('Age ${state.childAge}',
+                                  style: const TextStyle(
+                                      color: ForestColors.coral,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12)),
+                            ],
+                          ),
+                        ),
+                        _HudPill(
+                          label: '⭐ ${state.totalStars}',
+                          color: ForestColors.lemon.withValues(alpha: .55),
+                        ),
+                        const SizedBox(width: 6),
+                        IconButton.filledTonal(
+                          tooltip: 'Parents',
+                          onPressed: openParents,
+                          icon: const Icon(Icons.lock_rounded, size: 18),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(state.avatarEmoji, style: const TextStyle(fontSize: 70)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            KidCard(
-              color: const Color(0xFFFFD6E0),
-              onTap: openSpeakLearn,
-              child: Row(
-                children: [
-                  const Text('🗣️', style: TextStyle(fontSize: 44)),
-                  const SizedBox(width: 12),
-                  Expanded(
+                  if (state.remainingMinutes != null) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: _HudPill(
+                        label:
+                            '🕒 ${state.remainingMinutes} min left today',
+                        color: ForestColors.mint.withValues(alpha: .55),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Text('Choose your next adventure',
+                            style: TextStyle(
+                                color: ForestColors.ink,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900)),
+                      ),
+                      Text('✨ ${state.currentStreak} day streak',
+                          style: const TextStyle(
+                              color: ForestColors.ink,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 12)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  KidCard(
+                    color: const Color(0xFF83C78C),
+                    padding: const EdgeInsets.all(17),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Speak & Learn / बोलना सीखें',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-                        const SizedBox(height: 3),
-                        Text(state.ageGroup == '2-3' || state.ageGroup == '3-4'
-                            ? 'Say your first family words together'
-                            : 'Practice magic words and kind manners'),
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text('Letter Island',
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 23,
+                                      fontWeight: FontWeight.w900)),
+                            ),
+                            Text(state.avatarEmoji,
+                                style: const TextStyle(fontSize: 48)),
+                            const Text('👋', style: TextStyle(fontSize: 30)),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: PlayfulButton(
+                            label: 'Play Now!  ▶',
+                            height: 48,
+                            color: ForestColors.coral,
+                            onPressed: openLearning,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_ios_rounded, size: 18),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            const SectionHeading('Choose an adventure', subtitle: 'Little activities, lots of happy discoveries.', emoji: '🗺️'),
-            Row(
-              children: [
-                Expanded(
-                  child: _AdventureTile(
-                    key: const ValueKey('kids-shorts-tile'),
-                    emoji: '📱',
-                    title: 'Kids Shorts',
-                    subtitle: 'Tiny stories & sounds',
-                    color: ForestColors.lilac,
-                    onTap: openShorts,
+                  const SizedBox(height: 13),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _IslandStop(
+                          title: 'Reading',
+                          subtitle: 'Phonics & speak',
+                          emoji: '📚',
+                          color: const Color(0xFFFFE1B9),
+                          onTap: openSpeakLearn,
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: _IslandStop(
+                          key: const ValueKey('kids-shorts-tile'),
+                          title: 'Stories',
+                          subtitle: 'Shorts & storybook',
+                          emoji: '🏰',
+                          color: const Color(0xFFE6DFFF),
+                          onTap: openShorts,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _AdventureTile(
-                    emoji: '🔎',
-                    title: 'DIY Missions',
-                    subtitle: '${state.missions.length} to explore',
-                    color: ForestColors.mint,
-                    onTap: openDiy,
+                  const SizedBox(height: 11),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _IslandStop(
+                          title: 'Science',
+                          subtitle: 'Discover & explore',
+                          emoji: '🧪',
+                          color: const Color(0xFFD5F5DF),
+                          onTap: openLearning,
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: _IslandStop(
+                          title: 'Drawing',
+                          subtitle: 'DIY crafts & tracing',
+                          emoji: '🎨',
+                          color: const Color(0xFFFFDCE5),
+                          onTap: openDiy,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _AdventureTile(
-              emoji: '🌱',
-              title: 'Learning Garden',
-              subtitle: 'Letters, words, games & stories',
-              color: const Color(0xFFFFE6BE),
-              onTap: openLearning,
-            ),
-            const SizedBox(height: 22),
-            _DailyWonderCard(state: state),
-            const SizedBox(height: 18),
-            _WeeklyChallengeCard(state: state),
-            const SizedBox(height: 18),
-            KidCard(
-              color: const Color(0xFFFFE6BE),
-              child: Row(
-                children: [
-                  const Text('🧸', style: TextStyle(fontSize: 42)),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text('A grown-up can help you choose your age, name, and safe play settings.',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                  IconButton(
-                    tooltip: 'Parent settings',
-                    onPressed: () async {
-                      if (!await ParentGate.show(context) || !context.mounted) return;
-                      await Navigator.push<void>(
-                        context,
-                        MaterialPageRoute(builder: (_) => ParentSettingsScreen(state: state)),
-                      );
-                    },
-                    icon: const Icon(Icons.lock_outline),
-                  ),
+                  const SizedBox(height: 15),
+                  _DailyWonderCard(state: state),
+                  const SizedBox(height: 12),
+                  _WeeklyChallengeCard(state: state),
                 ],
               ),
             ),
@@ -596,37 +2571,114 @@ class ForestHome extends StatelessWidget {
       );
 }
 
-class _AdventureTile extends StatelessWidget {
-  const _AdventureTile({
+class _HudPill extends StatelessWidget {
+  const _HudPill({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+            color: color, borderRadius: BorderRadius.circular(22)),
+        child: Text(label,
+            style: const TextStyle(
+                color: ForestColors.ink,
+                fontSize: 12,
+                fontWeight: FontWeight.w900)),
+      );
+}
+
+class _IslandStop extends StatelessWidget {
+  const _IslandStop({
     super.key,
-    required this.emoji,
     required this.title,
     required this.subtitle,
+    required this.emoji,
     required this.color,
     required this.onTap,
   });
 
-  final String emoji;
   final String title;
   final String subtitle;
+  final String emoji;
   final Color color;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => KidCard(
         color: color,
+        padding: const EdgeInsets.fromLTRB(13, 12, 13, 14),
         onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 38)),
-            const SizedBox(height: 10),
-            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: ForestColors.ink)),
-            const SizedBox(height: 3),
-            Text(subtitle, style: const TextStyle(fontSize: 12, color: ForestColors.ink)),
+            Text(emoji, style: const TextStyle(fontSize: 35)),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w900)),
+                  Text(subtitle,
+                      maxLines: 2,
+                      style: const TextStyle(
+                          fontSize: 11, color: ForestColors.ink)),
+                ],
+              ),
+            ),
           ],
         ),
       );
+}
+
+class _AdventureWorldPainter extends CustomPainter {
+  const _AdventureWorldPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..style = PaintingStyle.fill;
+    paint.color = Colors.white.withValues(alpha: .72);
+    for (final cloud in [
+      Offset(size.width * .12, size.height * .15),
+      Offset(size.width * .82, size.height * .1),
+      Offset(size.width * .72, size.height * .58),
+    ]) {
+      canvas.drawCircle(cloud, 16, paint);
+      canvas.drawCircle(cloud.translate(18, 2), 21, paint);
+      canvas.drawCircle(cloud.translate(37, 5), 14, paint);
+    }
+    paint.color = ForestColors.lemon.withValues(alpha: .78);
+    canvas.drawCircle(Offset(size.width - 25, 35), 28, paint);
+    paint.color = const Color(0xFF9ADB9A).withValues(alpha: .5);
+    final hill = Path()
+      ..moveTo(0, size.height * .74)
+      ..quadraticBezierTo(
+          size.width * .28, size.height * .56, size.width * .52, size.height * .74)
+      ..quadraticBezierTo(
+          size.width * .78, size.height * .92, size.width, size.height * .68)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(hill, paint);
+    final path = Path()
+      ..moveTo(size.width * .25, size.height * .46)
+      ..quadraticBezierTo(size.width * .73, size.height * .42,
+          size.width * .74, size.height * .82);
+    final dots = Paint()
+      ..color = ForestColors.lemon.withValues(alpha: .9)
+      ..style = PaintingStyle.fill;
+    for (var t = 0.0; t <= 1.0; t += .08) {
+      final metric = path.computeMetrics().first;
+      canvas.drawCircle(metric.getTangentForOffset(metric.length * t)!.position,
+          3.5, dots);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AdventureWorldPainter oldDelegate) => false;
 }
 
 class _DailyWonderCard extends StatefulWidget {
