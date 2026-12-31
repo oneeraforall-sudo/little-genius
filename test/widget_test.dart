@@ -67,9 +67,17 @@ void main() {
     await tester.tap(find.text('Child explorer'));
     await tester.pumpAndSettle();
 
-    final shortsButton = find.text('Kids Shorts');
-    await tester.ensureVisible(shortsButton);
-    await tester.tap(shortsButton);
+    final homeList = find.descendant(
+      of: find.byType(ForestHome),
+      matching: find.byType(ListView),
+    );
+    await tester.drag(homeList, const Offset(0, -320));
+    await tester.pumpAndSettle();
+
+    final shortsTile = find.byKey(const ValueKey('kids-shorts-tile'));
+    await tester.ensureVisible(shortsTile);
+    await tester.pumpAndSettle();
+    await tester.tap(shortsTile);
     await tester.pumpAndSettle();
     expect(find.text('Pip and the Letter P'), findsOneWidget);
     expect(find.text('Little Red Ball'), findsNothing);

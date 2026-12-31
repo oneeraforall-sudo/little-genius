@@ -462,6 +462,7 @@ class ForestHome extends StatelessWidget {
               children: [
                 Expanded(
                   child: _AdventureTile(
+                    key: const ValueKey('kids-shorts-tile'),
                     emoji: '📱',
                     title: 'Kids Shorts',
                     subtitle: 'Tiny stories & sounds',
@@ -525,6 +526,7 @@ class ForestHome extends StatelessWidget {
 
 class _AdventureTile extends StatelessWidget {
   const _AdventureTile({
+    super.key,
     required this.emoji,
     required this.title,
     required this.subtitle,
